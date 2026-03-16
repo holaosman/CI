@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor Institucional de Centros de Interés</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --secondary: #4caf50;
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --text: #172534;
+      --muted: #627487;
+      --border: #d9e1ea;
+      --danger: #c0392b;
+      --warning: #c97f12;
+      --shadow: 0 18px 40px rgba(16, 40, 64, 0.10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #f8fbfd 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    img { max-width: 100%; display: block; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .app {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary), #366694);
+      color: white;
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .header-grid {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .logo-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.4rem;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.8rem; }
+    .header p { margin: 3px 0; color: rgba(255,255,255,0.88); }
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid #e7edf3;
+      border-radius: 20px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .nav button, .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+    }
+    .nav button {
+      background: transparent;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav button.active {
+      background: var(--primary);
+      color: white;
+    }
+    .btn {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+    .btn.secondary { background: var(--secondary); }
+    .btn.ghost { background: white; color: var(--primary); border: 1px solid var(--border); }
+    .btn.warn { background: var(--warning); color: white; }
+    .btn.danger { background: var(--danger); color: white; }
+    .btn.small { padding: 7px 10px; font-size: 0.9rem; }
+    .view { display: grid; gap: 16px; }
+    .grid { display: grid; gap: 16px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      background: var(--surface);
+      border: 1px solid #e4ebf2;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 30px rgba(18, 40, 60, 0.06);
+      padding: 16px;
+      min-width: 0;
+    }
+    .section-head, .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toolbar { justify-content: flex-start; }
+    .card h2, .card h3 { margin: 0; color: var(--primary); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .stat {
+      background: linear-gradient(180deg, #ffffff, #f2f6fa);
+      border: 1px solid #e3ebf3;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .stat .label { color: var(--muted); font-size: 0.92rem; margin-bottom: 8px; }
+    .stat .value { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+    .field span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    input[type="text"], input[type="number"], input[type="email"], input[type="search"], input[type="color"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: white;
+      outline: none;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .full { grid-column: 1 / -1; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e7edf3;
+      border-radius: 16px;
+      background: white;
+    }
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+    th, td {
+      border-bottom: 1px solid #edf2f7;
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f7fafc; color: var(--primary); }
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #eaf1f7;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .badge.success { background: #def3e1; color: #216b26; }
+    .badge.warn { background: #fbe9cf; color: #8a5a07; }
+    .badge.danger { background: #f9ddda; color: #9d2f24; }
+    .empty {
+      padding: 26px;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      text-align: center;
+      color: var(--muted);
+      background: #fbfdff;
+    }
+    .progress {
+      height: 10px;
+      background: #ecf1f5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+    }
+    .pill {
+      position: fixed;
+      right: 14px;
+      bottom: 12px;
+      z-index: 40;
+      background: rgba(255,255,255,0.95);
+      color: var(--primary);
+      border: 1px solid #dfe8f0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 12px 24px rgba(20,40,60,0.10);
+    }
+    .toast-root {
+      position: fixed;
+      right: 18px;
+      bottom: 52px;
+      z-index: 60;
+      display: grid;
+      gap: 8px;
+      width: min(340px, calc(100vw - 30px));
+    }
+    .toast {
+      color: white;
+      background: rgba(20, 34, 49, 0.95);
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: 0 18px 30px rgba(0,0,0,0.18);
+    }
+    .toast.success { background: rgba(33,107,38,0.95); }
+    .toast.warning { background: rgba(138,90,7,0.95); }
+    .toast.error { background: rgba(157,47,36,0.95); }
+    .modal-root {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(14, 24, 34, 0.54);
+      z-index: 80;
+    }
+    .modal-root.open { display: flex; }
+    .modal {
+      width: min(680px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 28px 48px rgba(0,0,0,0.22);
+      padding: 18px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+    @media (max-width: 980px) {
+      .grid.two, .grid.three, .grid.four, .header-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .nav, .toolbar, .modal-root, .toast-root, .pill, .no-print { display: none !important; }
+      body { background: white; }
+      .app { max-width: 100%; padding: 0; }
+      .card, .header, .table-wrap { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modalRoot" class="modal-root"></div>
+  <div id="toastRoot" class="toast-root"></div>
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "gestor-centros-interes-v2";
+      var appRoot = document.getElementById("app");
+      var modalRoot = document.getElementById("modalRoot");
+      var toastRoot = document.getElementById("toastRoot");
+
+      var defaultState = {
+        institution: {
+          name: "",
+          year: "",
+          coordinator: "",
+          logo: "",
+          primaryColor: "#1e3a5f",
+          secondaryColor: "#4caf50"
+        },
+        students: [],
+        centers: [],
+        teachers: [],
+        attendance: {},
+        ui: {
+          activeTab: "dashboard",
+          selectedCenterId: null,
+          filters: {},
+          sort: {},
+          printView: ""
+        }
+      };
+
+      var appState = sanitizeState(loadState());
+      var autoFocusTabDone = "";
+
+      function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      function text(value) {
+        return String(value == null ? "" : value).trim();
+      }
+
+      function esc(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normKey(value) {
+        return text(value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+      }
+
+      function id(prefix) {
+        return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      }
+
+      function bool(value, fallback) {
+        if (typeof value === "boolean") return value;
+        if (typeof value === "string") {
+          var lowered = value.toLowerCase();
+          if (lowered === "true" || lowered === "1" || lowered === "si" || lowered === "sí") return true;
+          if (lowered === "false" || lowered === "0" || lowered === "no") return false;
+        }
+        return fallback;
+      }
+
+      function numberOrNull(value) {
+        var raw = text(value);
+        if (!raw) return null;
+        var parsed = Number(raw);
+        if (!isFinite(parsed)) return null;
+        return Math.max(0, Math.floor(parsed));
+      }
+
+      function compare(a, b) {
+        return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "es", { sensitivity: "base", numeric: true });
+      }
+
+      function sanitizeInstitution(raw) {
+        raw = raw && typeof raw === "object" ? raw : {};
+        return {
+          name: text(raw.name),
+          year: text(raw.year),
+          coordinator: text(raw.coordinator),
+          logo: typeof raw.logo === "string" ? raw.logo : "",
+          primaryColor: /^#[0-9a-f]{6}$/i.test(raw.primaryColor || "") ? raw.primaryColor : "#1e3a5f",
+          secondaryColor: /^#[0-9a-f]{6}$/i.test(raw.secondaryColor || "") ? raw.secondaryColor : "#4caf50"
+        };
+      }
+
+      function sanitizeStudent(raw) {
+        raw = raw && typeof raw === "object" ? raw : {};
+        var historySource = Array.isArray(raw.historial) ? raw.historial : (Array.isArray(raw.history) ? raw.history : []);
+        return {
+          id: text(raw.id) || id("stu"),
+          nombreCompleto: text(raw.nombreCompleto),
+          documento: text(raw.documento),
+          grado: text(raw.grado),
+          grupo: text(raw.grupo),
+          centroId: text(raw.centroId) || null,
+          activo: bool(raw.activo, true),
+          observaciones: text(raw.observaciones),
+          historial: historySource.map(function (item) {
+            item = item && typeof item === "object" ? item : {};
+            var sessions = Array.isArray(item.sessions) ? item.sessions : (Array.isArray(item.sesiones) ? item.sesiones : []);
+            var checks = Array.isArray(item.checks) ? item.checks : [];
+            return {
+              id: text(item.id) || id("hist"),
+              centerId: text(item.centerId || item.centroId),
+              centerName: text(item.centerName || item.nombreCentro),
+              teacherId: text(item.teacherId || item.docenteId),
+              teacherName: text(item.teacherName || item.nombreDocente),
+              lugar: text(item.lugar),
+              horario: text(item.horario),
+              sessions: sessions.map(text).filter(Boolean),
+              checks: checks.map(Boolean),
+              observacion: text(item.observacion || item.observaciones),
+              attendancePercent: Math.max(0, Number(item.attendancePercent || item.porcentajeAsistencia) || 0),
+              archivedAt: text(item.archivedAt || item.fechaArchivo || item.fecha),
+              reason: text(item.reason || item.motivo)
+            };
+          })
+        };
+      }
+
+      function sanitizeCenter(raw) {
+        raw = raw && typeof raw === "object" ? raw : {};
+        var sesiones = Array.isArray(raw.sesiones) ? raw.sesiones.map(text).filter(Boolean) : [];
+        return {
+          id: text(raw.id) || id("cen"),
+          nombre: text(raw.nombre),
+          cupo: numberOrNull(raw.cupo),
+          activo: bool(raw.activo, true),
+          docenteId: text(raw.docenteId) || null,
+          lugar: text(raw.lugar),
+          horario: text(raw.horario),
+          descripcion: text(raw.descripcion),
+          color: /^#[0-9a-f]{6}$/i.test(raw.color || "") ? raw.color : "#4f86b5",
+          observaciones: text(raw.observaciones),
+          sesiones: sesiones
+        };
+      }
+
+      function sanitizeTeacher(raw) {
+        raw = raw && typeof raw === "object" ? raw : {};
+        var nombre = text(raw.nombre);
+        var estado = text(raw.estado);
+        if (!estado && raw.activo != null) estado = bool(raw.activo, true) ? "Activo" : "Inactivo";
+        return {
+          id: text(raw.id) || id("doc"),
+          nombre: nombre,
+          nombres: text(raw.nombres),
+          apellidos: text(raw.apellidos),
+          nombreCompleto: text(raw.nombreCompleto) || nombre,
+          tipoDocumento: text(raw.tipoDocumento),
+          documento: text(raw.documento),
+          area: text(raw.area),
+          rol: text(raw.rol),
+          telefono: text(raw.telefono),
+          correo: text(raw.correo),
+          estado: estado,
+          observaciones: text(raw.observaciones)
+        };
+      }
+
+      function sanitizeState(raw) {
+        raw = raw && typeof raw === "object" ? raw : {};
+        var state = {
+          institution: sanitizeInstitution(raw.institution),
+          students: Array.isArray(raw.students) ? raw.students.map(sanitizeStudent) : [],
+          centers: Array.isArray(raw.centers) ? raw.centers.map(sanitizeCenter) : [],
+          teachers: Array.isArray(raw.teachers) ? raw.teachers.map(sanitizeTeacher) : [],
+          attendance: raw.attendance && typeof raw.attendance === "object" ? raw.attendance : {},
+          ui: raw.ui && typeof raw.ui === "object" ? raw.ui : clone(defaultState.ui)
+        };
+
+        var centerIds = {};
+        var teacherIds = {};
+        state.centers.forEach(function (center) { centerIds[center.id] = true; });
+        state.teachers.forEach(function (teacher) { teacherIds[teacher.id] = true; });
+
+        state.students = dedupeByDocument(state.students, "documento").map(function (student) {
+          if (student.centroId && !centerIds[student.centroId]) student.centroId = null;
+          return student;
+        });
+        state.teachers = dedupeByDocument(state.teachers, "documento");
+        state.centers = state.centers.map(function (center) {
+          if (center.docenteId && !teacherIds[center.docenteId]) center.docenteId = null;
+          return center;
+        });
+        state.attendance = ensureAttendanceShape(state);
+        if (state.ui.selectedCenterId && !centerIds[state.ui.selectedCenterId]) state.ui.selectedCenterId = state.centers[0] ? state.centers[0].id : null;
+        if (!state.ui.activeTab) state.ui.activeTab = "dashboard";
+        if (!state.ui.filters) state.ui.filters = {};
+        if (!state.ui.sort) state.ui.sort = {};
+        if (!state.ui.printView) state.ui.printView = "";
+        return state;
+      }
+
+      function dedupeByDocument(list, field) {
+        var seen = {};
+        return list.filter(function (item) {
+          var key = text(item[field]).toLowerCase();
+          if (!key) return true;
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+      }
+
+      function loadState() {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? JSON.parse(saved) : clone(defaultState);
+        } catch (error) {
+          return clone(defaultState);
+        }
+      }
+
+      function saveState() {
+        appState = sanitizeState(appState);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        applyTheme();
+      }
+
+      function commit(message, type) {
+        saveState();
+        renderAll();
+        if (message) showToast(message, type || "success");
+      }
+
+      function applyTheme() {
+        document.documentElement.style.setProperty("--primary", appState.institution.primaryColor);
+        document.documentElement.style.setProperty("--secondary", appState.institution.secondaryColor);
+      }
+
+      function getCenter(centerId) {
+        return appState.centers.find(function (item) { return item.id === centerId; }) || null;
+      }
+
+      function getTeacher(teacherId) {
+        return appState.teachers.find(function (item) { return item.id === teacherId; }) || null;
+      }
+
+      function centersByTeacher(teacherId) {
+        return appState.centers.filter(function (center) { return center.docenteId === teacherId; });
+      }
+
+      function uniqueTextList(values) {
+        var seen = {};
+        return (Array.isArray(values) ? values : []).map(text).filter(function (value) {
+          var key = value.toLowerCase();
+          if (!value || seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+      }
+
+      function studentsByCenter(centerId) {
+        return appState.students.filter(function (student) { return student.centroId === centerId; });
+      }
+
+      function attendanceEntry(centerId, studentId) {
+        return appState.attendance[centerId] && appState.attendance[centerId][studentId] ? appState.attendance[centerId][studentId] : null;
+      }
+
+      function attendancePercent(centerId, studentId) {
+        var center = getCenter(centerId);
+        var entry = attendanceEntry(centerId, studentId);
+        var total = center && center.sesiones ? center.sesiones.length : 0;
+        if (!total || !entry || !Array.isArray(entry.checks)) return 0;
+        var present = entry.checks.filter(Boolean).length;
+        return Math.round((present / total) * 100);
+      }
+
+      function snapshotAttendancePercent(sessions, checks) {
+        var total = Array.isArray(sessions) ? sessions.length : 0;
+        if (!total || !Array.isArray(checks)) return 0;
+        var present = checks.filter(Boolean).length;
+        return Math.round((present / total) * 100);
+      }
+
+      function globalAttendancePercent() {
+        var total = 0;
+        var present = 0;
+        appState.centers.forEach(function (center) {
+          var len = center.sesiones.length;
+          if (!len) return;
+          var bucket = appState.attendance[center.id] || {};
+          Object.keys(bucket).forEach(function (studentId) {
+            var entry = bucket[studentId];
+            if (!entry || !Array.isArray(entry.checks)) return;
+            total += len;
+            present += entry.checks.filter(Boolean).length;
+          });
+        });
+        return total ? Math.round((present / total) * 100) : 0;
+      }
+
+      function ensureAttendanceShape(state) {
+        var safe = state || appState;
+        var next = safe.attendance && typeof safe.attendance === "object" ? safe.attendance : {};
+        var validCenters = {};
+        safe.centers.forEach(function (center) { validCenters[center.id] = center; });
+
+        Object.keys(next).forEach(function (centerId) {
+          if (!validCenters[centerId]) delete next[centerId];
+        });
+
+        safe.centers.forEach(function (center) {
+          if (!next[center.id] || typeof next[center.id] !== "object") next[center.id] = {};
+          var assigned = safe.students.filter(function (student) { return student.centroId === center.id; });
+          var validStudents = {};
+          assigned.forEach(function (student) { validStudents[student.id] = true; });
+
+          Object.keys(next[center.id]).forEach(function (studentId) {
+            if (!validStudents[studentId]) delete next[center.id][studentId];
+          });
+
+          assigned.forEach(function (student) {
+            var existing = next[center.id][student.id] || { checks: [], observacion: "" };
+            var checks = Array.isArray(existing.checks) ? existing.checks.slice(0, center.sesiones.length).map(Boolean) : [];
+            while (checks.length < center.sesiones.length) checks.push(false);
+            next[center.id][student.id] = {
+              checks: checks,
+              observacion: text(existing.observacion)
+            };
+          });
+        });
+
+        return next;
+      }
+
+      function capacityInfo(center) {
+        var assigned = studentsByCenter(center.id).length;
+        var cupo = center.cupo;
+        var limited = cupo != null && cupo > 0;
+        var percent = limited ? Math.min(100, Math.round((assigned / cupo) * 100)) : 0;
+        return {
+          assigned: assigned,
+          limited: limited,
+          cupo: cupo,
+          percent: percent,
+          full: limited && assigned >= cupo
+        };
+      }
+
+      function dominantGradeForCenter(centerId) {
+        var counts = {};
+        studentsByCenter(centerId).forEach(function (student) {
+          var key = student.grado || "Sin grado";
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        return Object.keys(counts).sort(function (a, b) {
+          return counts[b] - counts[a] || compare(a, b);
+        })[0] || "";
+      }
+
+      function dominantGradeForTeacher(teacherId) {
+        var counts = {};
+        centersByTeacher(teacherId).forEach(function (center) {
+          studentsByCenter(center.id).forEach(function (student) {
+            var key = student.grado || "Sin grado";
+            counts[key] = (counts[key] || 0) + 1;
+          });
+        });
+        return Object.keys(counts).sort(function (a, b) {
+          return counts[b] - counts[a] || compare(a, b);
+        })[0] || "";
+      }
+
+      function archiveStudentCenterHistory(studentId, centerId, reason) {
+        var student = appState.students.find(function (item) { return item.id === studentId; });
+        var center = getCenter(centerId);
+        var entry = attendanceEntry(centerId, studentId);
+        var teacher = center ? getTeacher(center.docenteId) : null;
+        var sessions;
+        var checks;
+        var historyItem;
+
+        if (!student || !center || !entry) return;
+        if (!Array.isArray(student.historial)) student.historial = [];
+
+        sessions = Array.isArray(center.sesiones) ? center.sesiones.slice() : [];
+        checks = Array.isArray(entry.checks) ? entry.checks.slice() : [];
+        historyItem = {
+          id: id("hist"),
+          centerId: center.id,
+          centerName: center.nombre || "",
+          teacherId: center.docenteId || "",
+          teacherName: teacher ? teacher.nombre : "",
+          lugar: center.lugar || "",
+          horario: center.horario || "",
+          sessions: sessions,
+          checks: checks,
+          observacion: text(entry.observacion),
+          attendancePercent: snapshotAttendancePercent(sessions, checks),
+          archivedAt: new Date().toISOString(),
+          reason: text(reason) || "reasignacion"
+        };
+        student.historial.push(historyItem);
+      }
+
+      function sortStudents(list, sort) {
+        sort = sort || { field: "nombreCompleto", direction: "asc" };
+        var direction = sort.direction === "desc" ? -1 : 1;
+        return list.slice().sort(function (a, b) {
+          var centerA = getCenter(a.centroId);
+          var centerB = getCenter(b.centroId);
+          var mapA = {
+            nombreCompleto: a.nombreCompleto,
+            grado: a.grado,
+            centro: centerA ? centerA.nombre : "",
+            documento: a.documento
+          };
+          var mapB = {
+            nombreCompleto: b.nombreCompleto,
+            grado: b.grado,
+            centro: centerB ? centerB.nombre : "",
+            documento: b.documento
+          };
+          return compare(mapA[sort.field], mapB[sort.field]) * direction;
+        });
+      }
+
+      function sortCenters(list, sort) {
+        sort = sort || { field: "nombre", direction: "asc" };
+        var direction = sort.direction === "desc" ? -1 : 1;
+        return list.slice().sort(function (a, b) {
+          var mapA = { nombre: a.nombre, grado: dominantGradeForCenter(a.id), centro: a.nombre };
+          var mapB = { nombre: b.nombre, grado: dominantGradeForCenter(b.id), centro: b.nombre };
+          return compare(mapA[sort.field], mapB[sort.field]) * direction;
+        });
+      }
+
+      function sortTeachers(list, sort) {
+        sort = sort || { field: "nombre", direction: "asc" };
+        var direction = sort.direction === "desc" ? -1 : 1;
+        return list.slice().sort(function (a, b) {
+          var centersA = appState.centers.filter(function (center) { return center.docenteId === a.id; }).map(function (center) { return center.nombre; }).join(", ");
+          var centersB = appState.centers.filter(function (center) { return center.docenteId === b.id; }).map(function (center) { return center.nombre; }).join(", ");
+          var mapA = { nombre: a.nombre, grado: dominantGradeForTeacher(a.id), centro: centersA };
+          var mapB = { nombre: b.nombre, grado: dominantGradeForTeacher(b.id), centro: centersB };
+          return compare(mapA[sort.field], mapB[sort.field]) * direction;
+        });
+      }
+
+      function showToast(message, type) {
+        var item = document.createElement("div");
+        item.className = "toast " + (type || "success");
+        item.textContent = message;
+        toastRoot.appendChild(item);
+        setTimeout(function () {
+          if (item.parentNode) item.parentNode.removeChild(item);
+        }, 3200);
+      }
+
+      function closeModal() {
+        modalRoot.className = "modal-root";
+        modalRoot.innerHTML = "";
+      }
+
+      function showModal(title, contentHtml, actions) {
+        actions = Array.isArray(actions) ? actions : [];
+        modalRoot.innerHTML = '<div class="modal"><div class="section-head"><h3>' + esc(title) + '</h3><button class="btn ghost small" data-close-modal>Cerrar</button></div><div>' + contentHtml + '</div><div class="modal-actions">' +
+          actions.map(function (action, index) {
+            return '<button class="btn ' + esc(action.className || "ghost") + '" data-modal-action="' + index + '">' + esc(action.label || "Aceptar") + '</button>';
+          }).join("") + '</div></div>';
+        modalRoot.className = "modal-root open";
+        var closeBtn = modalRoot.querySelector("[data-close-modal]");
+        if (closeBtn) closeBtn.addEventListener("click", closeModal);
+        var buttons = modalRoot.querySelectorAll("[data-modal-action]");
+        buttons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            var action = actions[Number(button.getAttribute("data-modal-action"))];
+            if (action && typeof action.onClick === "function") action.onClick();
+            if (!action || action.closeOnClick !== false) closeModal();
+          });
+        });
+      }
+
+      function confirmAction(message, onConfirm, confirmClass) {
+        showModal("Confirmar acción", "<p>" + esc(message) + "</p>", [
+          { label: "Cancelar", className: "ghost" },
+          { label: "Confirmar", className: confirmClass || "danger", onClick: onConfirm }
+        ]);
+      }
+
+      function setTab(tab) {
+        appState.ui.activeTab = tab;
+        autoFocusTabDone = "";
+        saveState();
+        renderAll();
+      }
+
+      function renderAll() {
+        applyTheme();
+        appRoot.innerHTML = renderHeader() + renderNav() + '<main>' + renderView() + '</main><div class="pill">Elaborado por Osman Gil Vargas</div>';
+        bindEvents();
+        focusPrimarySearch();
+      }
+
+      function renderHeader() {
+        var inst = appState.institution;
+        var logo = inst.logo ? '<img src="' + esc(inst.logo) + '" alt="Logo">' : '<span>' + esc((inst.name || "CI").split(" ").map(function (part) { return part ? part.charAt(0) : ""; }).join("").slice(0, 2).toUpperCase() || "CI") + '</span>';
+        return '<div class="app"><header class="header"><div class="header-grid"><div class="brand"><div class="logo-box">' + logo + '</div><div><h1>' + esc(inst.name || "Gestor Institucional de Centros de Interés") + '</h1><p>' + esc(inst.year ? "Año lectivo " + inst.year : "Configuración institucional pendiente") + '</p><p>' + esc(inst.coordinator ? "Docente encargado: " + inst.coordinator : "Aplicación offline en un solo archivo") + '</p></div></div><div></div><div class="toolbar no-print"><button class="btn ghost" data-tab="reports">Reportes</button><button class="btn secondary" data-tab="settings">Configuración</button></div></div></header>';
+      }
+
+      function renderNav() {
+        var tabs = [
+          ["dashboard", "Dashboard"],
+          ["students", "Estudiantes"],
+          ["centers", "Centros"],
+          ["teachers", "Docentes"],
+          ["assign", "Asignar"],
+          ["tracking", "Seguimiento"],
+          ["grades", "Grados"],
+          ["reports", "Reportes"],
+          ["settings", "Configuración"]
+        ];
+        return '<nav class="nav no-print">' + tabs.map(function (item) {
+          return '<button data-tab="' + item[0] + '" class="' + (appState.ui.activeTab === item[0] ? "active" : "") + '">' + esc(item[1]) + '</button>';
+        }).join("") + '</nav>';
+      }
+
+      function renderView() {
+        var tab = appState.ui.activeTab;
+        if (tab === "students") return renderStudents() + "</div>";
+        if (tab === "centers") return renderCenters() + "</div>";
+        if (tab === "teachers") return renderTeachers() + "</div>";
+        if (tab === "assign") return renderAssign() + "</div>";
+        if (tab === "tracking") return renderTracking() + "</div>";
+        if (tab === "grades") return renderGrades() + "</div>";
+        if (tab === "reports") return renderReports() + "</div>";
+        if (tab === "settings") return renderSettings() + "</div>";
+        return renderDashboard() + "</div>";
+      }
+
+      function stat(label, value) {
+        return '<div class="stat"><div class="label">' + esc(label) + '</div><div class="value">' + esc(value) + '</div></div>';
+      }
+
+      function renderDashboard() {
+        var totalStudents = appState.students.length;
+        var assigned = appState.students.filter(function (student) { return !!student.centroId; }).length;
+        var centersActive = appState.centers.filter(function (center) { return center.activo; }).length;
+        var centersInactive = appState.centers.length - centersActive;
+        var fullCenters = appState.centers.filter(function (center) { return capacityInfo(center).full; }).length;
+        var sessions = appState.centers.reduce(function (acc, center) { return acc + center.sesiones.length; }, 0);
+        var byGrade = {};
+        appState.students.forEach(function (student) {
+          var key = (student.grado || "Sin grado") + " - " + (student.grupo || "Sin grupo");
+          byGrade[key] = (byGrade[key] || 0) + 1;
+        });
+        return '<div class="app view"><div class="card"><div class="section-head"><h2>Resumen institucional</h2></div><div class="stats">' +
+          stat("Total estudiantes", totalStudents) +
+          stat("Asignados", assigned) +
+          stat("Sin asignar", totalStudents - assigned) +
+          stat("Centros activos", centersActive) +
+          stat("Centros inactivos", centersInactive) +
+          stat("Cupos llenos", fullCenters) +
+          stat("Docentes", appState.teachers.length) +
+          stat("Sesiones", sessions) +
+          stat("Asistencia general", globalAttendancePercent() + "%") +
+          '</div></div><div class="grid three"><div class="card"><div class="section-head"><h3>Ocupación por centro</h3></div>' +
+          (appState.centers.length ? appState.centers.map(function (center) {
+            var info = capacityInfo(center);
+            return '<div style="margin-bottom:12px;"><div class="section-head"><strong>' + esc(center.nombre || "Centro") + '</strong><span class="badge ' + (info.full ? "warn" : "success") + '">' + esc(info.limited ? info.assigned + "/" + info.cupo : info.assigned + " inscritos") + '</span></div><div class="progress"><span style="width:' + (info.limited ? info.percent : Math.min(100, info.assigned * 10)) + '%"></span></div></div>';
+          }).join("") : '<div class="empty">No hay centros registrados.</div>') +
+          '</div><div class="card"><div class="section-head"><h3>Resumen por grado</h3></div>' +
+          (Object.keys(byGrade).length ? Object.keys(byGrade).sort(compare).map(function (key) {
+            return '<div class="section-head"><span>' + esc(key) + '</span><span class="badge">' + byGrade[key] + '</span></div>';
+          }).join("") : '<div class="empty">No hay estudiantes registrados.</div>') +
+          '</div><div class="card"><div class="section-head"><h3>Asistencia por centro</h3></div>' +
+          (appState.centers.length ? appState.centers.map(function (center) {
+            var students = studentsByCenter(center.id);
+            var percent = students.length ? Math.round(students.reduce(function (acc, student) { return acc + attendancePercent(center.id, student.id); }, 0) / students.length) : 0;
+            return '<div style="margin-bottom:12px;"><div class="section-head"><strong>' + esc(center.nombre) + '</strong><span class="badge">' + percent + '%</span></div><div class="progress"><span style="width:' + percent + '%"></span></div></div>';
+          }).join("") : '<div class="empty">No hay centros para mostrar.</div>') + '</div></div>';
+      }
+
+      function renderStudents() {
+        var filters = appState.ui.filters.students || {};
+        return '<div class="app view"><div class="grid two"><div class="card"><div class="section-head"><h2>Registro de estudiantes</h2><span class="badge">' + appState.students.length + ' registrados</span></div><form id="studentForm" class="form-grid"><input type="hidden" name="id"><label class="field"><span>Nombre completo *</span><input type="text" name="nombreCompleto" required></label><label class="field"><span>Documento</span><input type="text" name="documento"></label><label class="field"><span>Grado</span><input type="text" name="grado"></label><label class="field"><span>Grupo</span><input type="text" name="grupo"></label><label class="field"><span>Centro</span><select name="centroId"><option value="">Sin asignar</option>' +
+          appState.centers.map(function (center) { return '<option value="' + esc(center.id) + '">' + esc(center.nombre) + '</option>'; }).join("") +
+          '</select></label><label class="field"><span>Estado</span><select name="activo"><option value="true">Activo</option><option value="false">Inactivo</option></select></label><label class="field full"><span>Observaciones</span><textarea name="observaciones"></textarea></label><div class="toolbar full"><button class="btn secondary" type="submit">Guardar estudiante</button><button class="btn ghost" id="studentFormReset" type="button">Limpiar</button></div></form></div><div class="card"><div class="section-head"><h2>Importación offline</h2><span class="badge">CSV / TSV</span></div><div class="field"><span>Archivo CSV</span><input type="file" id="csvFileInput" accept=".csv,text/csv"></div><div class="toolbar"><button class="btn" id="importCsvBtn" type="button">Importar CSV</button><button class="btn ghost" id="downloadTemplateBtn" type="button">Descargar plantilla</button></div><div class="field"><span>Pegar texto desde Excel</span><textarea id="tsvInput" placeholder="Pegue aquí el contenido copiado desde Excel"></textarea></div><div class="toolbar"><button class="btn" id="importTsvBtn" type="button">Importar texto</button></div><div class="empty">Encabezados compatibles: nombre, nombre completo, estudiante, documento, identificación, grado, grupo, centro, observaciones.</div></div></div><div class="card"><div class="section-head"><h2>Listado de estudiantes</h2><div class="toolbar no-print"><button class="btn ghost small" data-sort-students="nombreCompleto" type="button">Nombre</button><button class="btn ghost small" data-sort-students="grado" type="button">Grado</button><button class="btn ghost small" data-sort-students="centro" type="button">Centro</button></div></div><div class="form-grid no-print"><label class="field"><span>Búsqueda</span><input type="search" id="studentSearch" value="' + esc(filters.search || "") + '"></label><label class="field"><span>Grado</span><input type="text" id="studentGradeFilter" value="' + esc(filters.grade || "") + '"></label><label class="field"><span>Centro</span><select id="studentCenterFilter"><option value="">Todos</option><option value="__none__"' + (filters.center === "__none__" ? " selected" : "") + '>Sin asignar</option>' +
+          appState.centers.map(function (center) { return '<option value="' + esc(center.id) + '"' + (filters.center === center.id ? " selected" : "") + '>' + esc(center.nombre) + '</option>'; }).join("") +
+          '</select></label></div><div id="studentsListResults">' + renderStudentsListResults() + '</div></div>';
+      }
+
+      function getFilteredStudentsRows() {
+        var filters = appState.ui.filters.students || {};
+        var sort = appState.ui.sort.students || { field: "nombreCompleto", direction: "asc" };
+        return sortStudents(appState.students.filter(function (student) {
+          var center = getCenter(student.centroId);
+          var haystack = [student.nombreCompleto, student.documento, student.grado, student.grupo, center ? center.nombre : ""].join(" ").toLowerCase();
+          if (filters.search && haystack.indexOf(String(filters.search).toLowerCase()) === -1) return false;
+          if (filters.grade && String(student.grado || "").toLowerCase().indexOf(String(filters.grade).toLowerCase()) === -1) return false;
+          if (filters.center) {
+            if (filters.center === "__none__" && student.centroId) return false;
+            if (filters.center !== "__none__" && student.centroId !== filters.center) return false;
+          }
+          return true;
+        }), sort);
+      }
+
+      function renderStudentsListResults() {
+        var rows = getFilteredStudentsRows();
+        if (!rows.length) return '<div class="empty">No hay estudiantes para mostrar.</div>';
+        return '<div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Grado</th><th>Grupo</th><th>Centro</th><th>Estado</th><th>Observaciones</th><th class="no-print">Acciones</th></tr></thead><tbody>' +
+          rows.map(function (student) {
+            var center = getCenter(student.centroId);
+            return '<tr><td>' + esc(student.nombreCompleto || "Sin nombre") + '</td><td>' + esc(student.documento || "—") + '</td><td>' + esc(student.grado || "—") + '</td><td>' + esc(student.grupo || "—") + '</td><td>' + esc(center ? center.nombre : "Sin asignar") + '</td><td><span class="badge ' + (student.activo ? "success" : "warn") + '">' + (student.activo ? "Activo" : "Inactivo") + '</span></td><td>' + esc(student.observaciones || "—") + '</td><td class="no-print"><div class="toolbar"><button class="btn ghost small" type="button" data-edit-student="' + esc(student.id) + '">Editar</button><button class="btn danger small" type="button" data-delete-student="' + esc(student.id) + '">Eliminar</button></div></td></tr>';
+          }).join("") + '</tbody></table></div>';
+      }
+
+      function refreshStudentsListResults() {
+        var container = document.getElementById("studentsListResults");
+        if (!container) return;
+        container.innerHTML = renderStudentsListResults();
+        bindStudentRowEvents(container);
+      }
+
+      function renderCenters() {
+        var sort = appState.ui.sort.centers || { field: "nombre", direction: "asc" };
+        var centers = sortCenters(appState.centers, sort);
+        return '<div class="app view"><div class="grid two"><div class="card"><div class="section-head"><h2>Gestión de centros</h2><span class="badge">' + appState.centers.length + ' registrados</span></div><form id="centerForm" class="form-grid"><input type="hidden" name="id"><label class="field"><span>Nombre *</span><input type="text" name="nombre" required></label><label class="field"><span>Cupo</span><input type="number" name="cupo" min="0"></label><label class="field"><span>Docente responsable</span><select name="docenteId"><option value="">Sin asignar</option>' + appState.teachers.map(function (teacher) { return '<option value="' + esc(teacher.id) + '">' + esc(teacher.nombre) + '</option>'; }).join("") + '</select></label><label class="field"><span>Lugar</span><input type="text" name="lugar"></label><label class="field"><span>Horario</span><input type="text" name="horario"></label><label class="field"><span>Color</span><input type="color" name="color" value="#4f86b5"></label><label class="field"><span>Estado</span><select name="activo"><option value="true">Activo</option><option value="false">Inactivo</option></select></label><label class="field full"><span>Descripción</span><textarea name="descripcion"></textarea></label><label class="field full"><span>Observaciones</span><textarea name="observaciones"></textarea></label><div class="toolbar full"><button class="btn secondary" type="submit">Guardar centro</button><button class="btn ghost" type="button" id="centerFormReset">Limpiar</button></div></form></div><div class="card"><div class="section-head"><h2>Estado de los centros</h2><div class="toolbar no-print"><button class="btn ghost small" type="button" data-sort-centers="nombre">Nombre</button><button class="btn ghost small" type="button" data-sort-centers="grado">Grado</button><button class="btn ghost small" type="button" data-sort-centers="centro">Centro</button></div></div>' +
+          (centers.length ? centers.map(function (center) {
+            var teacher = getTeacher(center.docenteId);
+            var info = capacityInfo(center);
+            return '<div class="card" style="border-left:8px solid ' + esc(center.color) + '; margin-bottom:12px;"><div class="section-head"><strong>' + esc(center.nombre || "Centro") + '</strong><span class="badge ' + (center.activo ? "success" : "warn") + '">' + (center.activo ? "Activo" : "Inactivo") + '</span></div><div class="muted" style="margin-bottom:8px;">Docente: ' + esc(teacher ? teacher.nombre : "Sin asignar") + '</div><div class="muted" style="margin-bottom:8px;">Grado predominante: ' + esc(dominantGradeForCenter(center.id) || "—") + '</div><div class="muted">Lugar: ' + esc(center.lugar || "—") + ' | Horario: ' + esc(center.horario || "—") + '</div><div style="margin:10px 0;">Sesiones: ' + center.sesiones.length + '</div><div class="section-head"><span>Inscritos: ' + (info.limited ? info.assigned + "/" + info.cupo : info.assigned) + '</span><span class="badge ' + (info.full ? "warn" : "") + '">' + (info.limited ? info.percent + "%" : "Sin límite") + '</span></div><div class="progress"><span style="width:' + (info.limited ? info.percent : Math.min(100, info.assigned * 10)) + '%; background:' + esc(center.color) + ';"></span></div><div class="toolbar no-print" style="margin-top:12px;"><button class="btn ghost small" type="button" data-edit-center="' + esc(center.id) + '">Editar</button><button class="btn warn small" type="button" data-toggle-center="' + esc(center.id) + '">' + (center.activo ? "Desactivar" : "Activar") + '</button><button class="btn danger small" type="button" data-delete-center="' + esc(center.id) + '">Eliminar</button></div></div>';
+          }).join("") : '<div class="empty">No hay centros registrados.</div>') + '</div></div>';
+      }
+
+      function renderTeachers() {
+        var filters = appState.ui.filters.teachers || {};
+        var sort = appState.ui.sort.teachers || { field: "nombre", direction: "asc" };
+        var teachers = sortTeachers(appState.teachers.filter(function (teacher) {
+          var haystack = [teacher.nombre, teacher.documento, teacher.area, teacher.correo].join(" ").toLowerCase();
+          return !filters.search || haystack.indexOf(String(filters.search).toLowerCase()) !== -1;
+        }), sort);
+        return '<div class="app view"><div class="grid two"><div class="card"><div class="section-head"><h2>Registro de docentes</h2><span class="badge">' + appState.teachers.length + ' registrados</span></div><form id="teacherForm" class="form-grid"><input type="hidden" name="id"><label class="field"><span>Nombre *</span><input type="text" name="nombre" required></label><label class="field"><span>Documento</span><input type="text" name="documento"></label><label class="field"><span>Área</span><input type="text" name="area"></label><label class="field"><span>Teléfono</span><input type="text" name="telefono"></label><label class="field"><span>Correo</span><input type="email" name="correo"></label><label class="field full"><span>Observaciones</span><textarea name="observaciones"></textarea></label><div class="toolbar full"><button class="btn secondary" type="submit">Guardar docente</button><button class="btn ghost" type="button" id="teacherFormReset">Limpiar</button></div></form></div><div class="card"><div class="section-head"><h2>Listado de docentes</h2><div class="toolbar no-print"><button class="btn ghost small" type="button" data-sort-teachers="nombre">Nombre</button><button class="btn ghost small" type="button" data-sort-teachers="grado">Grado</button><button class="btn ghost small" type="button" data-sort-teachers="centro">Centro</button></div></div><label class="field no-print"><span>Buscar</span><input type="search" id="teacherSearch" value="' + esc(filters.search || "") + '"></label>' +
+          (teachers.length ? teachers.map(function (teacher) {
+            var centers = appState.centers.filter(function (center) { return center.docenteId === teacher.id; });
+            return '<div class="card" style="margin-top:12px;"><div class="section-head"><strong>' + esc(teacher.nombre || "Docente") + '</strong><div class="toolbar no-print"><button class="btn ghost small" type="button" data-edit-teacher="' + esc(teacher.id) + '">Editar</button><button class="btn danger small" type="button" data-delete-teacher="' + esc(teacher.id) + '">Eliminar</button></div></div><div class="muted">Documento: ' + esc(teacher.documento || "—") + '</div><div class="muted">Área: ' + esc(teacher.area || "—") + '</div><div class="muted">Grado predominante: ' + esc(dominantGradeForTeacher(teacher.id) || "—") + '</div><div class="muted">Correo: ' + esc(teacher.correo || "—") + '</div><div style="margin-top:10px;">' + (centers.length ? centers.map(function (center) { return '<span class="badge" style="margin-right:6px; margin-bottom:6px;">' + esc(center.nombre) + '</span>'; }).join("") : '<span class="muted">Sin centros asociados</span>') + '</div></div>';
+          }).join("") : '<div class="empty">No hay docentes para mostrar.</div>') + '</div></div>';
+      }
+
+      function renderAssign() {
+        var filters = appState.ui.filters.assign || {};
+        return '<div class="app view"><div class="card"><div class="section-head"><h2>Asignación múltiple</h2><span class="badge">' + getFilteredAssignRows().length + ' visibles</span></div><div class="form-grid no-print"><label class="field"><span>Buscar</span><input type="search" id="assignSearch" value="' + esc(filters.search || "") + '"></label><label class="field"><span>Solo sin asignar</span><select id="assignOnlyUnassigned"><option value="false"' + (!filters.onlyUnassigned ? " selected" : "") + '>No</option><option value="true"' + (filters.onlyUnassigned ? " selected" : "") + '>Sí</option></select></label><label class="field"><span>Grado</span><input type="text" id="assignGrade" value="' + esc(filters.grade || "") + '"></label><label class="field"><span>Centro actual</span><select id="assignCurrentCenter"><option value="">Todos</option><option value="__none__"' + (filters.currentCenter === "__none__" ? " selected" : "") + '>Sin asignar</option>' + appState.centers.map(function (center) { return '<option value="' + esc(center.id) + '"' + (filters.currentCenter === center.id ? " selected" : "") + '>' + esc(center.nombre) + '</option>'; }).join("") + '</select></label></div><div class="toolbar no-print"><label class="field" style="min-width:280px;"><span>Centro destino</span><select id="assignTargetCenter"><option value="">Seleccione un centro</option>' + appState.centers.map(function (center) { return '<option value="' + esc(center.id) + '">' + esc(center.nombre) + '</option>'; }).join("") + '</select></label><button class="btn secondary" type="button" id="assignSelectedBtn">Asignar seleccionados</button><button class="btn ghost small" type="button" data-sort-assign="nombreCompleto">Nombre</button><button class="btn ghost small" type="button" data-sort-assign="grado">Grado</button><button class="btn ghost small" type="button" data-sort-assign="centro">Centro</button></div><div id="assignListResults">' + renderAssignListResults() + '</div></div>';
+      }
+
+      function getFilteredAssignRows() {
+        var filters = appState.ui.filters.assign || {};
+        var sort = appState.ui.sort.assign || { field: "nombreCompleto", direction: "asc" };
+        return sortStudents(appState.students.filter(function (student) {
+          var center = getCenter(student.centroId);
+          var haystack = [student.nombreCompleto, student.documento, student.grado, center ? center.nombre : ""].join(" ").toLowerCase();
+          if (filters.search && haystack.indexOf(String(filters.search).toLowerCase()) === -1) return false;
+          if (filters.onlyUnassigned && student.centroId) return false;
+          if (filters.grade && String(student.grado || "").toLowerCase().indexOf(String(filters.grade).toLowerCase()) === -1) return false;
+          if (filters.currentCenter) {
+            if (filters.currentCenter === "__none__" && student.centroId) return false;
+            if (filters.currentCenter !== "__none__" && student.centroId !== filters.currentCenter) return false;
+          }
+          return true;
+        }), sort);
+      }
+
+      function renderAssignListResults() {
+        var rows = getFilteredAssignRows();
+        if (!rows.length) return '<div class="empty">No hay estudiantes disponibles.</div>';
+        return '<div class="table-wrap"><table><thead><tr><th class="no-print"><input type="checkbox" id="assignSelectAll"></th><th>Nombre</th><th>Documento</th><th>Grado</th><th>Grupo</th><th>Centro actual</th><th>Estado</th><th class="no-print">Acciones</th></tr></thead><tbody>' + rows.map(function (student) {
+          var center = getCenter(student.centroId);
+          return '<tr><td class="no-print"><input type="checkbox" class="assign-row-check" value="' + esc(student.id) + '"></td><td>' + esc(student.nombreCompleto) + '</td><td>' + esc(student.documento || "—") + '</td><td>' + esc(student.grado || "—") + '</td><td>' + esc(student.grupo || "—") + '</td><td>' + esc(center ? center.nombre : "Sin asignar") + '</td><td><span class="badge ' + (student.activo ? "success" : "warn") + '">' + (student.activo ? "Activo" : "Inactivo") + '</span></td><td class="no-print"><div class="toolbar"><button class="btn ghost small" type="button" data-edit-student="' + esc(student.id) + '">Editar</button><button class="btn danger small" type="button" data-delete-student="' + esc(student.id) + '">Eliminar</button></div></td></tr>';
+        }).join("") + '</tbody></table></div>';
+      }
+
+      function refreshAssignListResults() {
+        var container = document.getElementById("assignListResults");
+        if (!container) return;
+        container.innerHTML = renderAssignListResults();
+        bindStudentRowEvents(container);
+        bindAssignSelectionEvents(container);
+      }
+
+      function renderTracking() {
+        var selectedCenterId = appState.ui.selectedCenterId || (appState.centers[0] ? appState.centers[0].id : null);
+        var center = getCenter(selectedCenterId);
+        var sort = appState.ui.sort.tracking || { field: "nombreCompleto", direction: "asc" };
+        var students = center ? sortStudents(studentsByCenter(center.id), sort) : [];
+        var teacher = center ? getTeacher(center.docenteId) : null;
+        return '<div class="app view"><div class="card"><div class="section-head"><h2>Seguimiento por sesiones</h2><label class="field no-print"><span>Centro</span><select id="trackingCenterSelect"><option value="">Seleccione un centro</option>' + appState.centers.map(function (item) { return '<option value="' + esc(item.id) + '"' + (selectedCenterId === item.id ? " selected" : "") + '>' + esc(item.nombre) + '</option>'; }).join("") + '</select></label></div>' +
+          (center ? '<div class="grid two"><div class="card"><div class="muted">Centro: ' + esc(center.nombre) + '</div><div class="muted">Docente responsable: ' + esc(teacher ? teacher.nombre : "Sin asignar") + '</div><div class="muted">Lugar: ' + esc(center.lugar || "—") + '</div><div class="muted">Horario: ' + esc(center.horario || "—") + '</div></div><div class="card no-print"><div class="toolbar"><button class="btn secondary small" type="button" data-add-session="' + esc(center.id) + '">Agregar sesión</button><button class="btn warn small" type="button" data-remove-session="' + esc(center.id) + '">Quitar última</button><button class="btn ghost small" type="button" data-sort-tracking="nombreCompleto">Nombre</button><button class="btn ghost small" type="button" data-sort-tracking="grado">Grado</button><button class="btn ghost small" type="button" data-sort-tracking="centro">Centro</button></div><div class="toolbar" style="margin-top:12px;"><label class="field"><span># de sesiones</span><input type="number" id="trackingSessionCount" min="0" value="' + center.sesiones.length + '"></label><button class="btn" type="button" id="applySessionCountBtn" data-center-id="' + esc(center.id) + '">Aplicar</button></div></div></div>' +
+            (students.length ? '<div class="table-wrap"><table><thead><tr><th>Estudiante</th>' + center.sesiones.map(function (session, index) {
+              return '<th><div>' + esc(session || ("Sesión " + (index + 1))) + '</div><div class="toolbar no-print" style="margin-top:8px;"><button class="btn ghost small" type="button" data-rename-session="' + esc(center.id) + '" data-session-index="' + index + '">Renombrar</button><button class="btn ghost small" type="button" data-mark-session="' + esc(center.id) + '" data-session-index="' + index + '" data-mark-value="true">Todos</button><button class="btn ghost small" type="button" data-mark-session="' + esc(center.id) + '" data-session-index="' + index + '" data-mark-value="false">Ninguno</button></div></th>';
+            }).join("") + '<th>Observación</th><th>%</th><th class="no-print">Acciones</th></tr></thead><tbody>' + students.map(function (student) {
+              var entry = attendanceEntry(center.id, student.id) || { checks: [], observacion: "" };
+              return '<tr><td>' + esc(student.nombreCompleto) + '</td>' + center.sesiones.map(function (_, index) {
+                return '<td><input type="checkbox" data-toggle-attendance="' + esc(center.id) + '" data-student-id="' + esc(student.id) + '" data-session-index="' + index + '"' + (entry.checks[index] ? " checked" : "") + '></td>';
+              }).join("") + '<td><textarea data-attendance-observation="' + esc(center.id) + '" data-student-id="' + esc(student.id) + '">' + esc(entry.observacion || "") + '</textarea></td><td>' + attendancePercent(center.id, student.id) + '%</td><td class="no-print"><button class="btn danger small" type="button" data-unassign-student="' + esc(student.id) + '">Quitar</button></td></tr>';
+            }).join("") + '</tbody></table></div>' : '<div class="empty">Este centro no tiene estudiantes asignados.</div>') : '<div class="empty">Registre un centro para gestionar seguimiento.</div>') + '</div>';
+      }
+
+      function renderGrades() {
+        var groups = {};
+        var sort = appState.ui.sort.grades || { field: "nombreCompleto", direction: "asc" };
+        appState.students.forEach(function (student) {
+          var key = (student.grado || "Sin grado") + " | " + (student.grupo || "Sin grupo");
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(student);
+        });
+        var keys = Object.keys(groups).sort(compare);
+        return '<div class="app view"><div class="card"><div class="section-head"><h2>Vista por grados y grupos</h2><div class="toolbar no-print"><button class="btn ghost small" type="button" data-sort-grades="nombreCompleto">Nombre</button><button class="btn ghost small" type="button" data-sort-grades="grado">Grado</button><button class="btn ghost small" type="button" data-sort-grades="centro">Centro</button></div></div>' +
+          (keys.length ? keys.map(function (key) {
+            return '<div class="card" style="margin-top:12px;"><div class="section-head"><h3>' + esc(key.replace(" | ", " - ")) + '</h3><span class="badge">' + groups[key].length + '</span></div><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Centro asignado</th><th>Docente responsable</th><th>Estado</th><th>% asistencia</th></tr></thead><tbody>' + sortStudents(groups[key], sort).map(function (student) {
+              var center = getCenter(student.centroId);
+              var teacher = center ? getTeacher(center.docenteId) : null;
+              return '<tr><td>' + esc(student.nombreCompleto) + '</td><td>' + esc(student.documento || "—") + '</td><td>' + esc(center ? center.nombre : "Sin asignar") + '</td><td>' + esc(teacher ? teacher.nombre : "—") + '</td><td><span class="badge ' + (student.activo ? "success" : "warn") + '">' + (student.activo ? "Activo" : "Inactivo") + '</span></td><td>' + (center ? attendancePercent(center.id, student.id) : 0) + '%</td></tr>';
+            }).join("") + '</tbody></table></div></div>';
+          }).join("") : '<div class="empty">No hay estudiantes para mostrar.</div>') + '</div>';
+      }
+
+      function renderReports() {
+        var reportFilters = appState.ui.filters.reports || {};
+        var uniqueGrades = appState.students.map(function (student) {
+          return text(student.grado);
+        }).filter(Boolean).filter(function (value, index, list) {
+          return list.indexOf(value) === index;
+        }).sort(compare);
+        return '<div class="app view"><div class="card"><div class="section-head"><h2>Reportes e intercambio de datos</h2></div><div class="grid two"><div class="card"><div class="toolbar no-print"><button class="btn secondary" type="button" id="exportStudentsCsvBtn">CSV estudiantes</button><button class="btn secondary" type="button" id="exportCentersCsvBtn">CSV centros</button><button class="btn secondary" type="button" id="exportTeachersCsvBtn">CSV docentes</button><button class="btn secondary" type="button" id="exportGradesCsvBtn">CSV por grado</button><button class="btn secondary" type="button" id="exportJsonBtn">JSON respaldo</button></div></div><div class="card"><label class="field no-print"><span>Importar JSON</span><input type="file" id="jsonImportInput" accept=".json,application/json"></label><div class="toolbar no-print"><button class="btn" type="button" id="importJsonBtn">Importar JSON</button></div></div></div><div class="card" style="margin-top:16px;"><div class="section-head"><h3>Impresión</h3><button class="btn ghost no-print" type="button" id="printNowBtn">Imprimir</button></div><div class="form-grid no-print"><label class="field"><span>Filtrar por grado</span><select id="reportGradeFilter"><option value="">Todos los grados</option>' + uniqueGrades.map(function (grade) { return '<option value="' + esc(grade) + '"' + (reportFilters.grade === grade ? " selected" : "") + '>' + esc(grade) + '</option>'; }).join("") + '</select></label><label class="field"><span>Filtrar por centro</span><select id="reportCenterFilter"><option value="">Todos los centros</option>' + appState.centers.map(function (center) { return '<option value="' + esc(center.id) + '"' + (reportFilters.centerId === center.id ? " selected" : "") + '>' + esc(center.nombre) + '</option>'; }).join("") + '</select></label></div><div class="toolbar no-print"><button class="btn ghost" type="button" data-print-view="center-list">Listado por centro</button><button class="btn ghost" type="button" data-print-view="grade-list">Listado por grado</button><button class="btn ghost" type="button" data-print-view="attendance-sheet">Hoja de asistencia</button><button class="btn ghost" type="button" data-print-view="institution-summary">Resumen institucional</button></div><div style="margin-top:12px;">' + renderPrintView() + '</div></div></div>';
+      }
+
+      function renderPrintView() {
+        var view = appState.ui.printView;
+        var reportFilters = appState.ui.filters.reports || {};
+        var filteredStudents = appState.students.filter(function (student) {
+          if (reportFilters.grade && student.grado !== reportFilters.grade) return false;
+          if (reportFilters.centerId && student.centroId !== reportFilters.centerId) return false;
+          return true;
+        });
+        var filteredCenters = appState.centers.filter(function (center) {
+          if (reportFilters.centerId && center.id !== reportFilters.centerId) return false;
+          return true;
+        });
+        if (!view) return '<div class="empty">Seleccione una vista imprimible.</div>';
+        if (view === "center-list") {
+          return filteredCenters.length ? filteredCenters.map(function (center) {
+            var rows = studentsByCenter(center.id).filter(function (student) {
+              return !reportFilters.grade || student.grado === reportFilters.grade;
+            });
+            return '<div class="card" style="margin-bottom:14px;"><h3>' + esc(center.nombre) + '</h3><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Grado</th><th>Grupo</th></tr></thead><tbody>' +
+              rows.map(function (student) {
+                return '<tr><td>' + esc(student.nombreCompleto) + '</td><td>' + esc(student.documento || "—") + '</td><td>' + esc(student.grado || "—") + '</td><td>' + esc(student.grupo || "—") + '</td></tr>';
+              }).join("") + (rows.length ? "" : '<tr><td colspan="4">Sin estudiantes</td></tr>') +
+              '</tbody></table></div></div>';
+          }).join("") : '<div class="empty">No hay centros para el filtro seleccionado.</div>';
+        }
+        if (view === "grade-list") {
+          var grouped = {};
+          filteredStudents.forEach(function (student) {
+            var key = (student.grado || "Sin grado") + " - " + (student.grupo || "Sin grupo");
+            if (!grouped[key]) grouped[key] = [];
+            grouped[key].push(student);
+          });
+          return Object.keys(grouped).length ? Object.keys(grouped).sort(compare).map(function (key) {
+            return '<div class="card" style="margin-bottom:14px;"><h3>' + esc(key) + '</h3><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Documento</th><th>Centro</th></tr></thead><tbody>' +
+              grouped[key].map(function (student) {
+                var center = getCenter(student.centroId);
+                return '<tr><td>' + esc(student.nombreCompleto) + '</td><td>' + esc(student.documento || "—") + '</td><td>' + esc(center ? center.nombre : "Sin asignar") + '</td></tr>';
+              }).join("") + '</tbody></table></div></div>';
+          }).join("") : '<div class="empty">No hay estudiantes.</div>';
+        }
+        if (view === "attendance-sheet") {
+          return filteredCenters.length ? filteredCenters.map(function (center) {
+            var rows = studentsByCenter(center.id).filter(function (student) {
+              return !reportFilters.grade || student.grado === reportFilters.grade;
+            });
+            return '<div class="card" style="margin-bottom:14px;"><h3>' + esc(center.nombre) + '</h3><div class="table-wrap"><table><thead><tr><th>Estudiante</th>' + center.sesiones.map(function (session) { return '<th>' + esc(session) + '</th>'; }).join("") + '</tr></thead><tbody>' +
+              rows.map(function (student) {
+                var entry = attendanceEntry(center.id, student.id) || { checks: [] };
+                return '<tr><td>' + esc(student.nombreCompleto) + '</td>' + center.sesiones.map(function (_, index) { return '<td>' + (entry.checks[index] ? "✓" : "") + '</td>'; }).join("") + '</tr>';
+              }).join("") + (rows.length ? "" : '<tr><td colspan="' + (center.sesiones.length + 1) + '">Sin estudiantes</td></tr>') + '</tbody></table></div></div>';
+          }).join("") : '<div class="empty">No hay centros para el filtro seleccionado.</div>';
+        }
+        return '<div class="stats">' +
+          stat("Estudiantes", filteredStudents.length) +
+          stat("Asignados", filteredStudents.filter(function (student) { return !!student.centroId; }).length) +
+          stat("Sin asignar", filteredStudents.filter(function (student) { return !student.centroId; }).length) +
+          stat("Centros", filteredCenters.length) +
+          stat("Docentes", appState.teachers.length) +
+          stat("Asistencia", globalAttendancePercent() + "%") + '</div>';
+      }
+
+      function renderSettings() {
+        var inst = appState.institution;
+        return '<div class="app view"><div class="grid two"><div class="card"><div class="section-head"><h2>Configuración institucional</h2></div><form id="settingsForm" class="form-grid"><label class="field"><span>Nombre de la institución</span><input type="text" name="name" value="' + esc(inst.name) + '"></label><label class="field"><span>Año lectivo</span><input type="text" name="year" value="' + esc(inst.year) + '"></label><label class="field"><span>Docente encargado</span><input type="text" name="coordinator" value="' + esc(inst.coordinator) + '"></label><label class="field"><span>Color principal</span><input type="color" name="primaryColor" value="' + esc(inst.primaryColor) + '"></label><label class="field"><span>Color secundario</span><input type="color" name="secondaryColor" value="' + esc(inst.secondaryColor) + '"></label><label class="field"><span>Logo institucional</span><input type="file" id="logoInput" accept="image/*"></label><div class="toolbar full"><button class="btn secondary" type="submit">Guardar configuración</button><button class="btn ghost" type="button" id="removeLogoBtn">Quitar logo</button><button class="btn danger" type="button" id="resetAppBtn">Restablecer toda la app</button></div></form></div><div class="card"><div class="section-head"><h2>Vista previa</h2></div><div class="muted">Institución: ' + esc(inst.name || "Sin definir") + '</div><div class="muted">Año: ' + esc(inst.year || "Sin definir") + '</div><div class="muted">Docente encargado: ' + esc(inst.coordinator || "Sin definir") + '</div><div style="height:70px; margin-top:12px; border-radius:16px; border:1px solid var(--border); background:linear-gradient(135deg,' + esc(inst.primaryColor) + ',' + esc(inst.secondaryColor) + ');"></div><div style="margin-top:12px;">' + (inst.logo ? '<img class="logo-box" style="width:140px; height:140px;" src="' + esc(inst.logo) + '" alt="Logo">' : '<div class="empty">Aún no hay logo cargado.</div>') + '</div></div></div>';
+      }
+
+      function validateStudent(payload, currentId) {
+        var errors = [];
+        if (!text(payload.nombreCompleto)) errors.push("El nombre del estudiante es obligatorio.");
+        if (payload.documento) {
+          var duplicate = appState.students.find(function (student) {
+            return student.id !== currentId && text(student.documento).toLowerCase() === payload.documento.toLowerCase();
+          });
+          if (duplicate) errors.push("El documento del estudiante ya existe.");
+        }
+        return errors;
+      }
+
+      function validateCenter(payload) {
+        var errors = [];
+        if (!text(payload.nombre)) errors.push("El nombre del centro es obligatorio.");
+        return errors;
+      }
+
+      function validateTeacher(payload, currentId) {
+        var errors = [];
+        if (!text(payload.nombre)) errors.push("El nombre del docente es obligatorio.");
+        if (payload.documento) {
+          var duplicate = appState.teachers.find(function (teacher) {
+            return teacher.id !== currentId && text(teacher.documento).toLowerCase() === payload.documento.toLowerCase();
+          });
+          if (duplicate) errors.push("El documento del docente ya existe.");
+        }
+        return errors;
+      }
+
+      function addStudent(payload) {
+        payload = sanitizeStudent(payload);
+        var errors = validateStudent(payload);
+        if (errors.length) return { ok: false, errors: errors };
+        appState.students.push(payload);
+        appState.attendance = ensureAttendanceShape(appState);
+        return { ok: true };
+      }
+
+      function updateStudent(studentId, payload) {
+        var index = appState.students.findIndex(function (student) { return student.id === studentId; });
+        if (index === -1) return { ok: false, errors: ["El estudiante no existe."] };
+        var previous = appState.students[index];
+        payload = sanitizeStudent({ id: studentId, nombreCompleto: payload.nombreCompleto, documento: payload.documento, grado: payload.grado, grupo: payload.grupo, centroId: payload.centroId, activo: payload.activo, observaciones: payload.observaciones });
+        var errors = validateStudent(payload, studentId);
+        if (errors.length) return { ok: false, errors: errors };
+        if (previous.centroId && previous.centroId !== payload.centroId && appState.attendance[previous.centroId]) {
+          archiveStudentCenterHistory(studentId, previous.centroId, payload.centroId ? "reasignacion" : "desasignacion");
+          delete appState.attendance[previous.centroId][studentId];
+        }
+        payload.historial = Array.isArray(previous.historial) ? previous.historial.slice() : [];
+        appState.students[index] = payload;
+        appState.attendance = ensureAttendanceShape(appState);
+        return { ok: true };
+      }
+
+      function removeStudent(studentId) {
+        appState.students = appState.students.filter(function (student) { return student.id !== studentId; });
+        Object.keys(appState.attendance).forEach(function (centerId) {
+          if (appState.attendance[centerId] && appState.attendance[centerId][studentId]) delete appState.attendance[centerId][studentId];
+        });
+        commit("Estudiante eliminado.");
+      }
+
+      function addCenter(payload) {
+        payload = sanitizeCenter(payload);
+        var errors = validateCenter(payload);
+        if (errors.length) return { ok: false, errors: errors };
+        appState.centers.push(payload);
+        if (!appState.ui.selectedCenterId) appState.ui.selectedCenterId = payload.id;
+        appState.attendance = ensureAttendanceShape(appState);
+        return { ok: true };
+      }
+
+      function updateCenter(centerId, payload) {
+        var index = appState.centers.findIndex(function (center) { return center.id === centerId; });
+        if (index === -1) return { ok: false, errors: ["El centro no existe."] };
+        payload = sanitizeCenter({ id: centerId, nombre: payload.nombre, cupo: payload.cupo, activo: payload.activo, docenteId: payload.docenteId, lugar: payload.lugar, horario: payload.horario, descripcion: payload.descripcion, color: payload.color, observaciones: payload.observaciones, sesiones: appState.centers[index].sesiones });
+        var errors = validateCenter(payload);
+        if (errors.length) return { ok: false, errors: errors };
+        appState.centers[index] = payload;
+        appState.attendance = ensureAttendanceShape(appState);
+        return { ok: true };
+      }
+
+      function removeCenter(centerId) {
+        appState.students.forEach(function (student) {
+          if (student.centroId === centerId) student.centroId = null;
+        });
+        if (appState.attendance[centerId]) delete appState.attendance[centerId];
+        appState.centers = appState.centers.filter(function (center) { return center.id !== centerId; });
+        if (appState.ui.selectedCenterId === centerId) appState.ui.selectedCenterId = appState.centers[0] ? appState.centers[0].id : null;
+        commit("Centro eliminado y estudiantes liberados.");
+      }
+
+      function addTeacher(payload) {
+        payload = sanitizeTeacher(payload);
+        var errors = validateTeacher(payload);
+        if (errors.length) return { ok: false, errors: errors };
+        appState.teachers.push(payload);
+        return { ok: true };
+      }
+
+      function updateTeacher(teacherId, payload) {
+        var index = appState.teachers.findIndex(function (teacher) { return teacher.id === teacherId; });
+        if (index === -1) return { ok: false, errors: ["El docente no existe."] };
+        var current = appState.teachers[index];
+        payload = sanitizeTeacher({
+          id: teacherId,
+          nombre: payload.nombre,
+          nombres: current.nombres,
+          apellidos: current.apellidos,
+          nombreCompleto: current.nombreCompleto,
+          tipoDocumento: current.tipoDocumento,
+          documento: payload.documento,
+          area: payload.area,
+          rol: current.rol,
+          telefono: payload.telefono,
+          correo: payload.correo,
+          estado: current.estado,
+          observaciones: payload.observaciones
+        });
+        var errors = validateTeacher(payload, teacherId);
+        if (errors.length) return { ok: false, errors: errors };
+        appState.teachers[index] = payload;
+        return { ok: true };
+      }
+
+      function removeTeacher(teacherId) {
+        appState.teachers = appState.teachers.filter(function (teacher) { return teacher.id !== teacherId; });
+        appState.centers.forEach(function (center) {
+          if (center.docenteId === teacherId) center.docenteId = null;
+        });
+        commit("Docente eliminado y centros actualizados.");
+      }
+
+      function assignStudents(studentIds, targetCenterId, force) {
+        var center = getCenter(targetCenterId);
+        if (!center) {
+          showToast("Seleccione un centro de destino válido.", "error");
+          return;
+        }
+        var selected = appState.students.filter(function (student) { return studentIds.indexOf(student.id) !== -1; });
+        if (!selected.length) {
+          showToast("Seleccione al menos un estudiante.", "warning");
+          return;
+        }
+        var moving = selected.filter(function (student) { return student.centroId && student.centroId !== targetCenterId; }).length;
+        var extra = selected.filter(function (student) { return student.centroId !== targetCenterId; }).length;
+        var info = capacityInfo(center);
+        var overflow = info.limited && (info.assigned + extra > info.cupo);
+        if (!force && (moving || overflow)) {
+          var notes = [];
+          if (moving) notes.push("Se moverán estudiantes desde otro centro y perderán su asistencia anterior.");
+          if (overflow) notes.push("La asignación supera el cupo del centro.");
+          showModal("Validar asignación", "<p>" + esc(notes.join(" ")) + "</p>", [
+            { label: "Cancelar", className: "ghost" },
+            { label: "Continuar", className: "warn", onClick: function () { assignStudents(studentIds, targetCenterId, true); } }
+          ]);
+          return;
+        }
+        selected.forEach(function (student) {
+          if (student.centroId && student.centroId !== targetCenterId && appState.attendance[student.centroId]) {
+            archiveStudentCenterHistory(student.id, student.centroId, "reasignacion");
+            delete appState.attendance[student.centroId][student.id];
+          }
+          student.centroId = targetCenterId;
+        });
+        appState.attendance = ensureAttendanceShape(appState);
+        commit("Asignación realizada correctamente.");
+      }
+
+      function unassignStudent(studentId) {
+        var student = appState.students.find(function (item) { return item.id === studentId; });
+        if (!student) return;
+        var oldCenterId = student.centroId;
+        student.centroId = null;
+        if (oldCenterId && appState.attendance[oldCenterId] && appState.attendance[oldCenterId][studentId]) {
+          archiveStudentCenterHistory(studentId, oldCenterId, "desasignacion");
+          delete appState.attendance[oldCenterId][studentId];
+        }
+        commit("Estudiante retirado del centro.");
+      }
+
+      function addSession(centerId) {
+        var center = getCenter(centerId);
+        if (!center) return;
+        center.sesiones.push("Sesión " + (center.sesiones.length + 1));
+        appState.attendance = ensureAttendanceShape(appState);
+        commit("Sesión agregada.");
+      }
+
+      function removeLastSession(centerId) {
+        var center = getCenter(centerId);
+        if (!center || !center.sesiones.length) return;
+        center.sesiones.pop();
+        appState.attendance = ensureAttendanceShape(appState);
+        commit("Última sesión eliminada.", "warning");
+      }
+
+      function setSessionCount(centerId, count) {
+        var center = getCenter(centerId);
+        if (!center) return;
+        var nextCount = Math.max(0, Number(count) || 0);
+        while (center.sesiones.length < nextCount) center.sesiones.push("Sesión " + (center.sesiones.length + 1));
+        if (nextCount < center.sesiones.length) center.sesiones = center.sesiones.slice(0, nextCount);
+        appState.attendance = ensureAttendanceShape(appState);
+        commit("Cantidad de sesiones actualizada.");
+      }
+
+      function renameSession(centerId, index, label) {
+        var center = getCenter(centerId);
+        if (!center || index < 0 || index >= center.sesiones.length) return;
+        center.sesiones[index] = text(label) || ("Sesión " + (index + 1));
+        commit("Sesión renombrada.");
+      }
+
+      function toggleAttendance(centerId, studentId, sessionIndex, checked) {
+        var entry = attendanceEntry(centerId, studentId);
+        if (!entry) return;
+        entry.checks[sessionIndex] = !!checked;
+        commit("Asistencia actualizada.");
+      }
+
+      function setAttendanceObservation(centerId, studentId, value) {
+        var entry = attendanceEntry(centerId, studentId);
+        if (!entry) return;
+        entry.observacion = text(value);
+        saveState();
+      }
+
+      function markSession(centerId, sessionIndex, value) {
+        var bucket = appState.attendance[centerId] || {};
+        Object.keys(bucket).forEach(function (studentId) {
+          if (bucket[studentId].checks.length > sessionIndex) bucket[studentId].checks[sessionIndex] = !!value;
+        });
+        commit(value ? "Sesión marcada para todos." : "Sesión desmarcada para todos.");
+      }
+
+      function csv(headers, rows) {
+        return [headers].concat(rows).map(function (row) {
+          return row.map(function (cell) {
+            return '"' + String(cell == null ? "" : cell).replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\n");
+      }
+
+      function download(content, name, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function exportStudentsCSV() {
+        var reportFilters = appState.ui.filters.reports || {};
+        var rows = appState.students.filter(function (student) {
+          if (reportFilters.grade && student.grado !== reportFilters.grade) return false;
+          if (reportFilters.centerId && student.centroId !== reportFilters.centerId) return false;
+          return true;
+        }).map(function (student) {
+          var center = getCenter(student.centroId);
+          return [student.nombreCompleto, student.documento, student.grado, student.grupo, center ? center.nombre : "", student.activo ? "Sí" : "No", student.observaciones];
+        });
+        download(csv(["Nombre", "Documento", "Grado", "Grupo", "Centro", "Activo", "Observaciones"], rows), "estudiantes.csv", "text/csv;charset=utf-8;");
+      }
+
+      function exportCenterAttendanceColumns(center, checks, maxSessions) {
+        var sessions = center && Array.isArray(center.sesiones) ? center.sesiones : [];
+        var values = [];
+        var index;
+        for (index = 0; index < maxSessions; index += 1) {
+          if (index < sessions.length) values.push(Array.isArray(checks) ? (checks[index] ? "1" : "0") : "");
+          else values.push("");
+        }
+        return values;
+      }
+
+      function exportCentersCSV() {
+        var maxSessions = appState.centers.reduce(function (max, center) {
+          return Math.max(max, Array.isArray(center.sesiones) ? center.sesiones.length : 0);
+        }, 0);
+        var headers = [
+          "ID centro",
+          "Centro",
+          "Estado centro",
+          "Docente responsable",
+          "Documento docente",
+          "Area o rol docente",
+          "Lugar",
+          "Horario",
+          "Cupo",
+          "Descripcion",
+          "Color",
+          "Observaciones centro",
+          "Cantidad de sesiones",
+          "Sesiones del centro",
+          "Estudiantes inscritos",
+          "Nombre estudiante",
+          "Documento estudiante",
+          "Grado",
+          "Grupo",
+          "Estado estudiante"
+        ];
+        var rows = [];
+        var index;
+        for (index = 0; index < maxSessions; index += 1) {
+          headers.push("Asistencia sesion " + (index + 1));
+        }
+        headers = headers.concat(["Observacion asistencia", "% asistencia"]);
+
+        appState.centers.forEach(function (center) {
+          var teacher = getTeacher(center.docenteId);
+          var students = studentsByCenter(center.id);
+          var base = [
+            center.id,
+            center.nombre,
+            center.activo ? "Activo" : "Inactivo",
+            teacher ? (teacher.nombreCompleto || teacher.nombre) : "",
+            teacher ? teacher.documento : "",
+            teacher ? (teacher.rol || teacher.area || "") : "",
+            center.lugar,
+            center.horario,
+            center.cupo == null ? "" : center.cupo,
+            center.descripcion,
+            center.color,
+            center.observaciones,
+            center.sesiones.length,
+            center.sesiones.join(" | "),
+            students.length
+          ];
+
+          if (!students.length) {
+            rows.push(base.concat(["", "", "", "", ""]).concat(exportCenterAttendanceColumns(center, null, maxSessions)).concat(["", ""]));
+            return;
+          }
+
+          students.forEach(function (student) {
+            var entry = attendanceEntry(center.id, student.id) || { checks: [], observacion: "" };
+            rows.push(base.concat([
+              student.nombreCompleto,
+              student.documento,
+              student.grado,
+              student.grupo,
+              student.activo ? "Activo" : "Inactivo"
+            ]).concat(exportCenterAttendanceColumns(center, entry.checks, maxSessions)).concat([
+              entry.observacion || "",
+              attendancePercent(center.id, student.id) + "%"
+            ]));
+          });
+        });
+
+        download(csv(headers, rows), "centros-completo.csv", "text/csv;charset=utf-8;");
+        showToast("Se exportó el reporte completo de todos los centros.", "success");
+      }
+
+      function exportTeachersCSV() {
+        var rows = appState.teachers.map(function (teacher) {
+          var centers = centersByTeacher(teacher.id);
+          var students = [];
+          centers.forEach(function (center) {
+            students = students.concat(studentsByCenter(center.id));
+          });
+          return [
+            teacher.id,
+            teacher.nombres,
+            teacher.apellidos,
+            teacher.nombreCompleto || teacher.nombre,
+            teacher.tipoDocumento,
+            teacher.documento,
+            teacher.telefono,
+            teacher.correo,
+            uniqueTextList(students.map(function (student) { return student.grado; })).join(" | "),
+            uniqueTextList(students.map(function (student) { return student.grupo; })).join(" | "),
+            centers.map(function (center) { return center.nombre; }).join(" | "),
+            teacher.area,
+            teacher.rol,
+            teacher.estado,
+            teacher.observaciones
+          ];
+        });
+        download(csv([
+          "ID docente",
+          "Nombres",
+          "Apellidos",
+          "Nombre completo",
+          "Tipo de documento",
+          "Numero de documento",
+          "Telefono",
+          "Correo",
+          "Grados asignados",
+          "Grupos asignados",
+          "Centros de interes asociados",
+          "Area",
+          "Rol",
+          "Estado",
+          "Observaciones"
+        ], rows), "docentes.csv", "text/csv;charset=utf-8;");
+        showToast("Se exportó el reporte de docentes.", "success");
+      }
+
+      function exportGradesCSV() {
+        var reportFilters = appState.ui.filters.reports || {};
+        var rows = appState.students.filter(function (student) {
+          if (reportFilters.grade && student.grado !== reportFilters.grade) return false;
+          if (reportFilters.centerId && student.centroId !== reportFilters.centerId) return false;
+          return true;
+        }).map(function (student) {
+          var center = getCenter(student.centroId);
+          var teacher = center ? getTeacher(center.docenteId) : null;
+          return [student.grado, student.grupo, student.nombreCompleto, student.documento, center ? center.nombre : "", teacher ? teacher.nombre : "", center ? attendancePercent(center.id, student.id) + "%" : "0%"];
+        });
+        download(csv(["Grado", "Grupo", "Nombre", "Documento", "Centro", "Docente", "% asistencia"], rows), "grados.csv", "text/csv;charset=utf-8;");
+      }
+
+      function exportJSON() {
+        download(JSON.stringify(appState, null, 2), "respaldo-completo.json", "application/json;charset=utf-8;");
+      }
+
+      function pickFirstDefined(source, keys) {
+        var index;
+        for (index = 0; index < keys.length; index += 1) {
+          if (source && typeof source === "object" && source[keys[index]] != null) return source[keys[index]];
+        }
+        return undefined;
+      }
+
+      function normalizeImportedBackup(rawData) {
+        var source = rawData && typeof rawData === "object" ? rawData : {};
+        var container = source;
+
+        if (!Array.isArray(source.students) && !Array.isArray(source.centers) && !Array.isArray(source.teachers)) {
+          container = pickFirstDefined(source, ["appState", "state", "data", "backup", "payload"]) || source;
+        }
+
+        var institutionSource = pickFirstDefined(container, ["institution", "institucion", "configuracion", "settings"]) || {};
+        var studentsSource = pickFirstDefined(container, ["students", "estudiantes", "alumnos"]) || [];
+        var centersSource = pickFirstDefined(container, ["centers", "centros", "centrosInteres"]) || [];
+        var teachersSource = pickFirstDefined(container, ["teachers", "docentes", "profesores"]) || [];
+        var attendanceSource = pickFirstDefined(container, ["attendance", "asistencia"]) || {};
+        var uiSource = pickFirstDefined(container, ["ui", "interfaz"]) || {};
+
+        var institution = {
+          name: text(pickFirstDefined(institutionSource, ["name", "nombre"])),
+          year: text(pickFirstDefined(institutionSource, ["year", "anio", "año"])),
+          coordinator: text(pickFirstDefined(institutionSource, ["coordinator", "coordinador", "docenteEncargado"])),
+          logo: typeof pickFirstDefined(institutionSource, ["logo", "logoBase64", "imagen"]) === "string" ? pickFirstDefined(institutionSource, ["logo", "logoBase64", "imagen"]) : "",
+          primaryColor: text(pickFirstDefined(institutionSource, ["primaryColor", "colorPrincipal"])) || defaultState.institution.primaryColor,
+          secondaryColor: text(pickFirstDefined(institutionSource, ["secondaryColor", "colorSecundario"])) || defaultState.institution.secondaryColor
+        };
+
+        var students = Array.isArray(studentsSource) ? studentsSource.map(function (student) {
+          return {
+            id: text(pickFirstDefined(student, ["id", "_id"])) || id("stu"),
+            nombreCompleto: text(pickFirstDefined(student, ["nombreCompleto", "nombre", "estudiante", "alumno"])),
+            documento: text(pickFirstDefined(student, ["documento", "identificacion", "identificación", "cedula", "doc"])),
+            grado: text(pickFirstDefined(student, ["grado", "curso"])),
+            grupo: text(pickFirstDefined(student, ["grupo", "salon", "salón", "seccion", "sección"])),
+            centroId: text(pickFirstDefined(student, ["centroId", "centerId"])) || null,
+            activo: bool(pickFirstDefined(student, ["activo", "active", "estado"]), true),
+            observaciones: text(pickFirstDefined(student, ["observaciones", "observacion", "nota"]))
+          };
+        }) : [];
+
+        var teachers = Array.isArray(teachersSource) ? teachersSource.map(function (teacher) {
+          return {
+            id: text(pickFirstDefined(teacher, ["id", "_id"])) || id("doc"),
+            nombre: text(pickFirstDefined(teacher, ["nombre", "name"])),
+            nombres: text(pickFirstDefined(teacher, ["nombres", "firstName", "firstNames"])),
+            apellidos: text(pickFirstDefined(teacher, ["apellidos", "lastName", "lastNames"])),
+            nombreCompleto: text(pickFirstDefined(teacher, ["nombreCompleto", "fullName"])),
+            tipoDocumento: text(pickFirstDefined(teacher, ["tipoDocumento", "documentType", "tipoDoc"])),
+            documento: text(pickFirstDefined(teacher, ["documento", "identificacion", "identificación", "cedula", "doc"])),
+            area: text(pickFirstDefined(teacher, ["area", "materia"])),
+            rol: text(pickFirstDefined(teacher, ["rol", "role"])),
+            telefono: text(pickFirstDefined(teacher, ["telefono", "teléfono", "phone"])),
+            correo: text(pickFirstDefined(teacher, ["correo", "email"])),
+            estado: text(pickFirstDefined(teacher, ["estado", "status"])),
+            observaciones: text(pickFirstDefined(teacher, ["observaciones", "observacion", "nota"]))
+          };
+        }) : [];
+
+        var centers = Array.isArray(centersSource) ? centersSource.map(function (center) {
+          var sesiones = pickFirstDefined(center, ["sesiones", "sessions"]);
+          return {
+            id: text(pickFirstDefined(center, ["id", "_id"])) || id("cen"),
+            nombre: text(pickFirstDefined(center, ["nombre", "name"])),
+            cupo: numberOrNull(pickFirstDefined(center, ["cupo", "capacity"])),
+            activo: bool(pickFirstDefined(center, ["activo", "active", "estado"]), true),
+            docenteId: text(pickFirstDefined(center, ["docenteId", "teacherId", "responsableId"])) || null,
+            lugar: text(pickFirstDefined(center, ["lugar", "place"])),
+            horario: text(pickFirstDefined(center, ["horario", "schedule"])),
+            descripcion: text(pickFirstDefined(center, ["descripcion", "description"])),
+            color: text(pickFirstDefined(center, ["color"])) || "#4f86b5",
+            observaciones: text(pickFirstDefined(center, ["observaciones", "observacion", "nota"])),
+            sesiones: Array.isArray(sesiones) ? sesiones.map(text).filter(Boolean) : []
+          };
+        }) : [];
+
+        var ui = {
+          activeTab: text(pickFirstDefined(uiSource, ["activeTab", "tabActiva"])) || defaultState.ui.activeTab,
+          selectedCenterId: text(pickFirstDefined(uiSource, ["selectedCenterId", "centroSeleccionado"])) || null,
+          filters: pickFirstDefined(uiSource, ["filters", "filtros"]) && typeof pickFirstDefined(uiSource, ["filters", "filtros"]) === "object" ? pickFirstDefined(uiSource, ["filters", "filtros"]) : {},
+          sort: pickFirstDefined(uiSource, ["sort", "orden"]) && typeof pickFirstDefined(uiSource, ["sort", "orden"]) === "object" ? pickFirstDefined(uiSource, ["sort", "orden"]) : {},
+          printView: text(pickFirstDefined(uiSource, ["printView", "vistaImpresion"])) || ""
+        };
+
+        return {
+          institution: institution,
+          students: students,
+          centers: centers,
+          teachers: teachers,
+          attendance: attendanceSource && typeof attendanceSource === "object" ? attendanceSource : {},
+          ui: ui
+        };
+      }
+
+      function tryRestoreImportedState(nextState) {
+        var previousState = clone(appState);
+        try {
+          appState = sanitizeState(nextState);
+          saveState();
+          renderAll();
+          return { ok: true, logoDropped: false };
+        } catch (error) {
+          appState = previousState;
+          if (error && error.name === "QuotaExceededError") {
+            var withoutLogo = clone(nextState);
+            if (withoutLogo.institution) withoutLogo.institution.logo = "";
+            try {
+              appState = sanitizeState(withoutLogo);
+              saveState();
+              renderAll();
+              return { ok: true, logoDropped: true };
+            } catch (secondError) {
+              appState = previousState;
+              throw secondError;
+            }
+          }
+          throw error;
+        }
+      }
+
+      function importJSON(raw) {
+        var parsed;
+        var normalized;
+        var result;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (error) {
+          showToast("El archivo no es un JSON válido.", "error");
+          return;
+        }
+
+        if (!parsed || typeof parsed !== "object") {
+          showToast("El respaldo no tiene una estructura válida.", "error");
+          return;
+        }
+
+        try {
+          normalized = normalizeImportedBackup(parsed);
+          result = tryRestoreImportedState(normalized);
+          if (result.logoDropped) {
+            showModal("Respaldo restaurado", "<p>El respaldo se cargó correctamente, pero el logo institucional era demasiado grande para guardarlo en este navegador. El resto de la información fue restaurada.</p>", [
+              { label: "Aceptar", className: "secondary" }
+            ]);
+            showToast("Respaldo restaurado. El logo no se pudo conservar por límite de almacenamiento.", "warning");
+            return;
+          }
+          showToast("Respaldo JSON importado correctamente.", "success");
+        } catch (error) {
+          if (error && error.name === "QuotaExceededError") {
+            showToast("El respaldo es demasiado grande para el almacenamiento disponible del navegador.", "error");
+            return;
+          }
+          showToast("No se pudo restaurar el respaldo seleccionado.", "error");
+        }
+      }
+
+      function parseDelimited(raw, delimiter) {
+        var rows = [];
+        var row = [];
+        var current = "";
+        var quoted = false;
+        var source = String(raw || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        for (var i = 0; i < source.length; i += 1) {
+          var ch = source.charAt(i);
+          var next = source.charAt(i + 1);
+          if (ch === '"') {
+            if (quoted && next === '"') {
+              current += '"';
+              i += 1;
+            } else {
+              quoted = !quoted;
+            }
+          } else if (ch === delimiter && !quoted) {
+            row.push(current);
+            current = "";
+          } else if (ch === "\n" && !quoted) {
+            row.push(current);
+            rows.push(row);
+            row = [];
+            current = "";
+          } else {
+            current += ch;
+          }
+        }
+        if (current.length || row.length) {
+          row.push(current);
+          rows.push(row);
+        }
+        return rows.filter(function (cells) {
+          return cells.some(function (cell) { return text(cell); });
+        });
+      }
+
+      function parseCSV(raw) {
+        return parseDelimited(raw, ",");
+      }
+
+      function parseTSV(raw) {
+        return String(raw || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").map(function (line) {
+          return line.split("\t");
+        }).filter(function (cells) {
+          return cells.some(function (cell) { return text(cell); });
+        });
+      }
+
+      function detectColumns(header) {
+        var normalized = header.map(normKey);
+        var aliases = {
+          nombreCompleto: ["nombre", "nombrecompleto", "estudiante", "alumno", "alumna"],
+          documento: ["documento", "identificacion", "identificación", "cedula", "doc"],
+          grado: ["grado", "curso", "nivel"],
+          grupo: ["grupo", "salon", "salón", "seccion", "sección"],
+          centro: ["centro", "centrodeinteres", "centrointeres", "taller"],
+          observaciones: ["observaciones", "observacion", "nota", "notas"]
+        };
+        var map = {};
+        Object.keys(aliases).forEach(function (key) {
+          var idx = normalized.findIndex(function (value) { return aliases[key].indexOf(value) !== -1; });
+          if (idx !== -1) map[key] = idx;
+        });
+        if (typeof map.nombreCompleto === "undefined") map.nombreCompleto = 0;
+        return map;
+      }
+
+      function findCenterByName(name) {
+        var target = normKey(name);
+        return appState.centers.find(function (center) { return normKey(center.nombre) === target; }) || null;
+      }
+
+      function ensureCenterForImport(name) {
+        var existing = findCenterByName(name);
+        if (existing) return { center: existing, created: false };
+        var center = sanitizeCenter({
+          id: id("cen"),
+          nombre: text(name),
+          cupo: null,
+          activo: true,
+          docenteId: null,
+          lugar: "",
+          horario: "",
+          descripcion: "Centro creado automáticamente durante la importación.",
+          color: appState.institution.secondaryColor,
+          observaciones: "",
+          sesiones: []
+        });
+        appState.centers.push(center);
+        if (!appState.ui.selectedCenterId) appState.ui.selectedCenterId = center.id;
+        return { center: center, created: true };
+      }
+
+      function importStudentsFromMatrix(matrix) {
+        if (!Array.isArray(matrix) || !matrix.length) {
+          showToast("No hay datos para importar.", "warning");
+          return;
+        }
+        var head = matrix[0];
+        var rows = matrix.slice(1);
+        var map = detectColumns(head);
+        var summary = { added: 0, omitted: 0, errors: [], centersCreated: 0 };
+        rows.forEach(function (row, index) {
+          var payload = {
+            nombreCompleto: text(row[map.nombreCompleto]),
+            documento: text(row[map.documento]),
+            grado: text(row[map.grado]),
+            grupo: text(row[map.grupo]),
+            centroId: null,
+            activo: true,
+            observaciones: text(row[map.observaciones])
+          };
+          var centerName = text(row[map.centro]);
+          if (centerName) {
+            var resultCenter = ensureCenterForImport(centerName);
+            payload.centroId = resultCenter.center.id;
+            if (resultCenter.created) summary.centersCreated += 1;
+          }
+          var result = addStudent(payload);
+          if (result.ok) summary.added += 1;
+          else {
+            summary.omitted += 1;
+            summary.errors.push("Fila " + (index + 2) + ": " + result.errors.join(" "));
+          }
+        });
+        appState.attendance = ensureAttendanceShape(appState);
+        saveState();
+        renderAll();
+        showModal("Resultado de importación", '<div class="card"><div><strong>Agregados:</strong> ' + summary.added + '</div><div><strong>Omitidos:</strong> ' + summary.omitted + '</div><div><strong>Centros creados:</strong> ' + summary.centersCreated + '</div><div style="margin-top:12px;"><strong>Errores:</strong></div><div style="margin-top:8px;">' + (summary.errors.length ? summary.errors.map(function (item) { return "<div>" + esc(item) + "</div>"; }).join("") : "Sin errores.") + '</div></div>', [
+          { label: "Cerrar", className: "secondary" }
+        ]);
+      }
+
+      function downloadTemplate() {
+        download(csv(["Nombre Completo", "Documento", "Grado", "Grupo", "Centro", "Observaciones"], [
+          ["Ana María Pérez", "10001234", "6", "A", "Danza", ""],
+          ["Juan Camilo Rojas", "10005678", "7", "B", "Robótica", ""]
+        ]), "plantilla-estudiantes.csv", "text/csv;charset=utf-8;");
+      }
+
+      function bindEvents() {
+        appRoot.querySelectorAll("[data-tab]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            setTab(button.getAttribute("data-tab"));
+          });
+        });
+        bindStudentEvents();
+        bindCenterEvents();
+        bindTeacherEvents();
+        bindAssignEvents();
+        bindTrackingEvents();
+        bindGradesEvents();
+        bindReportEvents();
+        bindSettingsEvents();
+      }
+
+      function bindStudentEvents() {
+        var form = document.getElementById("studentForm");
+        if (form) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var data = new FormData(form);
+            var payload = {
+              nombreCompleto: text(data.get("nombreCompleto")),
+              documento: text(data.get("documento")),
+              grado: text(data.get("grado")),
+              grupo: text(data.get("grupo")),
+              centroId: text(data.get("centroId")) || null,
+              activo: String(data.get("activo")) === "true",
+              observaciones: text(data.get("observaciones"))
+            };
+            var currentId = text(data.get("id"));
+            var result = currentId ? updateStudent(currentId, payload) : addStudent(payload);
+            if (!result.ok) {
+              showToast(result.errors.join(" "), "error");
+              return;
+            }
+            form.reset();
+            form.querySelector("[name='id']").value = "";
+            form.querySelector("[name='activo']").value = "true";
+            commit(currentId ? "Estudiante actualizado." : "Estudiante creado.");
+          });
+        }
+
+        var reset = document.getElementById("studentFormReset");
+        if (reset && form) reset.addEventListener("click", function () {
+          form.reset();
+          form.querySelector("[name='id']").value = "";
+          form.querySelector("[name='activo']").value = "true";
+        });
+
+        var studentSearch = document.getElementById("studentSearch");
+        if (studentSearch) studentSearch.addEventListener("input", function () {
+          setFilterValue("students", "search", studentSearch.value);
+          refreshStudentsListResults();
+        });
+
+        var studentGradeFilter = document.getElementById("studentGradeFilter");
+        if (studentGradeFilter) studentGradeFilter.addEventListener("input", function () {
+          setFilterValue("students", "grade", studentGradeFilter.value);
+          refreshStudentsListResults();
+        });
+
+        var studentCenterFilter = document.getElementById("studentCenterFilter");
+        if (studentCenterFilter) studentCenterFilter.addEventListener("change", function () {
+          setFilterValue("students", "center", studentCenterFilter.value);
+          refreshStudentsListResults();
+        });
+
+        appRoot.querySelectorAll("[data-sort-students]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            toggleSortState("students", button.getAttribute("data-sort-students"));
+            refreshStudentsListResults();
+          });
+        });
+        bindStudentRowEvents(document);
+
+        var importCsvBtn = document.getElementById("importCsvBtn");
+        if (importCsvBtn) importCsvBtn.addEventListener("click", function () {
+          var input = document.getElementById("csvFileInput");
+          var file = input && input.files ? input.files[0] : null;
+          if (!file) {
+            showToast("Seleccione un archivo CSV.", "warning");
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () {
+            importStudentsFromMatrix(parseCSV(String(reader.result || "")));
+          };
+          reader.readAsText(file, "utf-8");
+        });
+
+        var importTsvBtn = document.getElementById("importTsvBtn");
+        if (importTsvBtn) importTsvBtn.addEventListener("click", function () {
+          var textarea = document.getElementById("tsvInput");
+          importStudentsFromMatrix(parseTSV(textarea ? textarea.value : ""));
+        });
+
+        var downloadTemplateBtn = document.getElementById("downloadTemplateBtn");
+        if (downloadTemplateBtn) downloadTemplateBtn.addEventListener("click", downloadTemplate);
+      }
+
+      function bindCenterEvents() {
+        var form = document.getElementById("centerForm");
+        if (form) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var data = new FormData(form);
+            var payload = {
+              nombre: text(data.get("nombre")),
+              cupo: numberOrNull(data.get("cupo")),
+              activo: String(data.get("activo")) === "true",
+              docenteId: text(data.get("docenteId")) || null,
+              lugar: text(data.get("lugar")),
+              horario: text(data.get("horario")),
+              descripcion: text(data.get("descripcion")),
+              color: text(data.get("color")) || "#4f86b5",
+              observaciones: text(data.get("observaciones"))
+            };
+            var currentId = text(data.get("id"));
+            var result = currentId ? updateCenter(currentId, payload) : addCenter(payload);
+            if (!result.ok) {
+              showToast(result.errors.join(" "), "error");
+              return;
+            }
+            form.reset();
+            form.querySelector("[name='id']").value = "";
+            form.querySelector("[name='activo']").value = "true";
+            form.querySelector("[name='color']").value = "#4f86b5";
+            commit(currentId ? "Centro actualizado." : "Centro creado.");
+          });
+        }
+
+        var reset = document.getElementById("centerFormReset");
+        if (reset && form) reset.addEventListener("click", function () {
+          form.reset();
+          form.querySelector("[name='id']").value = "";
+          form.querySelector("[name='activo']").value = "true";
+          form.querySelector("[name='color']").value = "#4f86b5";
+        });
+
+        appRoot.querySelectorAll("[data-sort-centers]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            toggleSort("centers", button.getAttribute("data-sort-centers"));
+          });
+        });
+
+        appRoot.querySelectorAll("[data-edit-center]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            fillCenterForm(button.getAttribute("data-edit-center"));
+          });
+        });
+
+        appRoot.querySelectorAll("[data-toggle-center]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var center = getCenter(button.getAttribute("data-toggle-center"));
+            if (!center) return;
+            center.activo = !center.activo;
+            commit(center.activo ? "Centro activado." : "Centro desactivado.");
+          });
+        });
+
+        appRoot.querySelectorAll("[data-delete-center]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var centerId = button.getAttribute("data-delete-center");
+            var center = getCenter(centerId);
+            if (!center) return;
+            confirmAction("Se eliminará el centro " + center.nombre + ". Los estudiantes quedarán sin asignar y se borrará su asistencia.", function () {
+              removeCenter(centerId);
+            }, "danger");
+          });
+        });
+      }
+
+      function bindTeacherEvents() {
+        var form = document.getElementById("teacherForm");
+        if (form) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var data = new FormData(form);
+            var payload = {
+              nombre: text(data.get("nombre")),
+              documento: text(data.get("documento")),
+              area: text(data.get("area")),
+              telefono: text(data.get("telefono")),
+              correo: text(data.get("correo")),
+              observaciones: text(data.get("observaciones"))
+            };
+            var currentId = text(data.get("id"));
+            var result = currentId ? updateTeacher(currentId, payload) : addTeacher(payload);
+            if (!result.ok) {
+              showToast(result.errors.join(" "), "error");
+              return;
+            }
+            form.reset();
+            form.querySelector("[name='id']").value = "";
+            commit(currentId ? "Docente actualizado." : "Docente creado.");
+          });
+        }
+
+        var reset = document.getElementById("teacherFormReset");
+        if (reset && form) reset.addEventListener("click", function () {
+          form.reset();
+          form.querySelector("[name='id']").value = "";
+        });
+
+        var search = document.getElementById("teacherSearch");
+        if (search) search.addEventListener("input", function () {
+          updateFilter("teachers", { search: search.value });
+        });
+
+        appRoot.querySelectorAll("[data-sort-teachers]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            toggleSort("teachers", button.getAttribute("data-sort-teachers"));
+          });
+        });
+
+        appRoot.querySelectorAll("[data-edit-teacher]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            fillTeacherForm(button.getAttribute("data-edit-teacher"));
+          });
+        });
+
+        appRoot.querySelectorAll("[data-delete-teacher]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var teacherId = button.getAttribute("data-delete-teacher");
+            var teacher = getTeacher(teacherId);
+            if (!teacher) return;
+            confirmAction("Se eliminará a " + teacher.nombre + " y los centros quedarán sin docente responsable.", function () {
+              removeTeacher(teacherId);
+            }, "danger");
+          });
+        });
+      }
+
+      function bindAssignEvents() {
+        var assignSearch = document.getElementById("assignSearch");
+        if (assignSearch) assignSearch.addEventListener("input", function () {
+          setFilterValue("assign", "search", assignSearch.value);
+          refreshAssignListResults();
+        });
+        var assignOnlyUnassigned = document.getElementById("assignOnlyUnassigned");
+        if (assignOnlyUnassigned) assignOnlyUnassigned.addEventListener("change", function () {
+          setFilterValue("assign", "onlyUnassigned", assignOnlyUnassigned.value === "true");
+          refreshAssignListResults();
+        });
+        var assignGrade = document.getElementById("assignGrade");
+        if (assignGrade) assignGrade.addEventListener("input", function () {
+          setFilterValue("assign", "grade", assignGrade.value);
+          refreshAssignListResults();
+        });
+        var assignCurrentCenter = document.getElementById("assignCurrentCenter");
+        if (assignCurrentCenter) assignCurrentCenter.addEventListener("change", function () {
+          setFilterValue("assign", "currentCenter", assignCurrentCenter.value);
+          refreshAssignListResults();
+        });
+        appRoot.querySelectorAll("[data-sort-assign]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            toggleSortState("assign", button.getAttribute("data-sort-assign"));
+            refreshAssignListResults();
+          });
+        });
+        bindAssignSelectionEvents(document);
+        var assignSelectedBtn = document.getElementById("assignSelectedBtn");
+        if (assignSelectedBtn) assignSelectedBtn.addEventListener("click", function () {
+          var target = document.getElementById("assignTargetCenter");
+          var ids = Array.from(appRoot.querySelectorAll(".assign-row-check:checked")).map(function (input) { return input.value; });
+          assignStudents(ids, target ? target.value : "");
+        });
+      }
+
+      function bindTrackingEvents() {
+        var trackingCenterSelect = document.getElementById("trackingCenterSelect");
+        if (trackingCenterSelect) trackingCenterSelect.addEventListener("change", function () {
+          appState.ui.selectedCenterId = trackingCenterSelect.value || null;
+          saveState();
+          renderAll();
+        });
+
+        appRoot.querySelectorAll("[data-sort-tracking]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            toggleSort("tracking", button.getAttribute("data-sort-tracking"));
+          });
+        });
+
+        appRoot.querySelectorAll("[data-add-session]").forEach(function (button) {
+          button.addEventListener("click", function () { addSession(button.getAttribute("data-add-session")); });
+        });
+
+        appRoot.querySelectorAll("[data-remove-session]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var centerId = button.getAttribute("data-remove-session");
+            var center = getCenter(centerId);
+            if (!center || !center.sesiones.length) {
+              showToast("No hay sesiones para eliminar.", "warning");
+              return;
+            }
+            confirmAction("Se eliminará la última sesión y su asistencia asociada.", function () {
+              removeLastSession(centerId);
+            }, "warn");
+          });
+        });
+
+        var applySessionCountBtn = document.getElementById("applySessionCountBtn");
+        if (applySessionCountBtn) applySessionCountBtn.addEventListener("click", function () {
+          var input = document.getElementById("trackingSessionCount");
+          setSessionCount(applySessionCountBtn.getAttribute("data-center-id"), input ? input.value : "0");
+        });
+
+        appRoot.querySelectorAll("[data-rename-session]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var centerId = button.getAttribute("data-rename-session");
+            var index = Number(button.getAttribute("data-session-index"));
+            var center = getCenter(centerId);
+            if (!center) return;
+            showModal("Renombrar sesión", '<label class="field"><span>Nuevo nombre</span><input type="text" id="renameSessionInput" value="' + esc(center.sesiones[index] || "") + '"></label>', [
+              { label: "Cancelar", className: "ghost" },
+              {
+                label: "Guardar",
+                className: "secondary",
+                onClick: function () {
+                  var input = document.getElementById("renameSessionInput");
+                  renameSession(centerId, index, input ? input.value : "");
+                }
+              }
+            ]);
+          });
+        });
+
+        appRoot.querySelectorAll("[data-mark-session]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            markSession(button.getAttribute("data-mark-session"), Number(button.getAttribute("data-session-index")), button.getAttribute("data-mark-value") === "true");
+          });
+        });
+
+        appRoot.querySelectorAll("[data-toggle-attendance]").forEach(function (checkbox) {
+          checkbox.addEventListener("change", function () {
+            toggleAttendance(checkbox.getAttribute("data-toggle-attendance"), checkbox.getAttribute("data-student-id"), Number(checkbox.getAttribute("data-session-index")), checkbox.checked);
+          });
+        });
+
+        appRoot.querySelectorAll("[data-attendance-observation]").forEach(function (field) {
+          field.addEventListener("change", function () {
+            setAttendanceObservation(field.getAttribute("data-attendance-observation"), field.getAttribute("data-student-id"), field.value);
+            showToast("Observación guardada.");
+          });
+        });
+
+        appRoot.querySelectorAll("[data-unassign-student]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var studentId = button.getAttribute("data-unassign-student");
+            var student = appState.students.find(function (item) { return item.id === studentId; });
+            if (!student) return;
+            confirmAction("Se retirará a " + student.nombreCompleto + " del centro actual.", function () {
+              unassignStudent(studentId);
+            }, "danger");
+          });
+        });
+      }
+
+      function bindGradesEvents() {
+        appRoot.querySelectorAll("[data-sort-grades]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            toggleSort("grades", button.getAttribute("data-sort-grades"));
+          });
+        });
+      }
+
+      function bindReportEvents() {
+        var a = document.getElementById("exportStudentsCsvBtn");
+        if (a) a.addEventListener("click", exportStudentsCSV);
+        var b = document.getElementById("exportCentersCsvBtn");
+        if (b) b.addEventListener("click", exportCentersCSV);
+        var c = document.getElementById("exportTeachersCsvBtn");
+        if (c) c.addEventListener("click", exportTeachersCSV);
+        var d = document.getElementById("exportGradesCsvBtn");
+        if (d) d.addEventListener("click", exportGradesCSV);
+        var e = document.getElementById("exportJsonBtn");
+        if (e) e.addEventListener("click", exportJSON);
+        var importJsonBtn = document.getElementById("importJsonBtn");
+        if (importJsonBtn) importJsonBtn.addEventListener("click", function () {
+          var input = document.getElementById("jsonImportInput");
+          var file = input && input.files ? input.files[0] : null;
+          if (!file) {
+            showToast("Seleccione un archivo JSON.", "warning");
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () {
+            importJSON(String(reader.result || ""));
+          };
+          reader.readAsText(file, "utf-8");
+        });
+        appRoot.querySelectorAll("[data-print-view]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            appState.ui.printView = button.getAttribute("data-print-view");
+            saveState();
+            renderAll();
+          });
+        });
+        var reportGradeFilter = document.getElementById("reportGradeFilter");
+        if (reportGradeFilter) reportGradeFilter.addEventListener("change", function () {
+          updateFilter("reports", { grade: reportGradeFilter.value || "" });
+        });
+        var reportCenterFilter = document.getElementById("reportCenterFilter");
+        if (reportCenterFilter) reportCenterFilter.addEventListener("change", function () {
+          updateFilter("reports", { centerId: reportCenterFilter.value || "" });
+        });
+        var printNowBtn = document.getElementById("printNowBtn");
+        if (printNowBtn) printNowBtn.addEventListener("click", function () { window.print(); });
+      }
+
+      function bindSettingsEvents() {
+        var form = document.getElementById("settingsForm");
+        if (form) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var data = new FormData(form);
+            appState.institution = sanitizeInstitution({
+              name: data.get("name"),
+              year: data.get("year"),
+              coordinator: data.get("coordinator"),
+              logo: appState.institution.logo,
+              primaryColor: data.get("primaryColor"),
+              secondaryColor: data.get("secondaryColor")
+            });
+            commit("Configuración guardada.");
+          });
+        }
+
+        var logoInput = document.getElementById("logoInput");
+        if (logoInput) logoInput.addEventListener("change", function () {
+          var file = logoInput.files ? logoInput.files[0] : null;
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            appState.institution.logo = String(reader.result || "");
+            commit("Logo institucional actualizado.");
+          };
+          reader.readAsDataURL(file);
+        });
+
+        var removeLogoBtn = document.getElementById("removeLogoBtn");
+        if (removeLogoBtn) removeLogoBtn.addEventListener("click", function () {
+          appState.institution.logo = "";
+          commit("Logo eliminado.", "warning");
+        });
+
+        var resetAppBtn = document.getElementById("resetAppBtn");
+        if (resetAppBtn) resetAppBtn.addEventListener("click", function () {
+          confirmAction("Se borrará toda la información de la aplicación en este navegador.", function () {
+            appState = clone(defaultState);
+            closeModal();
+            commit("La aplicación fue restablecida.", "warning");
+          }, "danger");
+        });
+      }
+
+      function updateFilter(section, values) {
+        if (!appState.ui.filters[section]) appState.ui.filters[section] = {};
+        Object.keys(values).forEach(function (key) { appState.ui.filters[section][key] = values[key]; });
+        saveState();
+        renderAll();
+      }
+
+      function setFilterValue(section, key, value) {
+        if (!appState.ui.filters[section]) appState.ui.filters[section] = {};
+        appState.ui.filters[section][key] = value;
+        saveState();
+      }
+
+      function focusPrimarySearch() {
+        var target = null;
+        if (appState.ui.activeTab === "students") target = document.getElementById("studentSearch");
+        if (appState.ui.activeTab === "assign") target = document.getElementById("assignSearch");
+        if (!target) return;
+        if (autoFocusTabDone === appState.ui.activeTab) return;
+        autoFocusTabDone = appState.ui.activeTab;
+        setTimeout(function () {
+          try {
+            target.focus();
+          } catch (error) {}
+        }, 30);
+      }
+
+      function toggleSort(section, field) {
+        var current = appState.ui.sort[section] || {};
+        var direction = current.field === field && current.direction === "asc" ? "desc" : "asc";
+        appState.ui.sort[section] = { field: field, direction: direction };
+        saveState();
+        renderAll();
+      }
+
+      function toggleSortState(section, field) {
+        var current = appState.ui.sort[section] || {};
+        var direction = current.field === field && current.direction === "asc" ? "desc" : "asc";
+        appState.ui.sort[section] = { field: field, direction: direction };
+        saveState();
+      }
+
+      function bindStudentRowEvents(scope) {
+        scope.querySelectorAll("[data-edit-student]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            fillStudentForm(button.getAttribute("data-edit-student"));
+          });
+        });
+
+        scope.querySelectorAll("[data-delete-student]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var studentId = button.getAttribute("data-delete-student");
+            var student = appState.students.find(function (item) { return item.id === studentId; });
+            if (!student) return;
+            confirmAction("Se eliminará a " + (student.nombreCompleto || "este estudiante") + " y su asistencia.", function () {
+              removeStudent(studentId);
+            }, "danger");
+          });
+        });
+      }
+
+      function bindAssignSelectionEvents(scope) {
+        var selectAll = scope.querySelector("#assignSelectAll");
+        if (selectAll) selectAll.addEventListener("change", function () {
+          appRoot.querySelectorAll(".assign-row-check").forEach(function (checkbox) {
+            checkbox.checked = selectAll.checked;
+          });
+        });
+      }
+
+      function fillStudentForm(studentId) {
+        if (appState.ui.activeTab !== "students") {
+          setTab("students");
+          setTimeout(function () { fillStudentForm(studentId); }, 60);
+          return;
+        }
+        var student = appState.students.find(function (item) { return item.id === studentId; });
+        var form = document.getElementById("studentForm");
+        if (!student || !form) return;
+        form.querySelector("[name='id']").value = student.id;
+        form.querySelector("[name='nombreCompleto']").value = student.nombreCompleto || "";
+        form.querySelector("[name='documento']").value = student.documento || "";
+        form.querySelector("[name='grado']").value = student.grado || "";
+        form.querySelector("[name='grupo']").value = student.grupo || "";
+        form.querySelector("[name='centroId']").value = student.centroId || "";
+        form.querySelector("[name='activo']").value = String(student.activo);
+        form.querySelector("[name='observaciones']").value = student.observaciones || "";
+      }
+
+      function fillCenterForm(centerId) {
+        var center = getCenter(centerId);
+        var form = document.getElementById("centerForm");
+        if (!center || !form) return;
+        form.querySelector("[name='id']").value = center.id;
+        form.querySelector("[name='nombre']").value = center.nombre || "";
+        form.querySelector("[name='cupo']").value = center.cupo == null ? "" : center.cupo;
+        form.querySelector("[name='docenteId']").value = center.docenteId || "";
+        form.querySelector("[name='lugar']").value = center.lugar || "";
+        form.querySelector("[name='horario']").value = center.horario || "";
+        form.querySelector("[name='descripcion']").value = center.descripcion || "";
+        form.querySelector("[name='color']").value = center.color || "#4f86b5";
+        form.querySelector("[name='observaciones']").value = center.observaciones || "";
+        form.querySelector("[name='activo']").value = String(center.activo);
+      }
+
+      function fillTeacherForm(teacherId) {
+        var teacher = getTeacher(teacherId);
+        var form = document.getElementById("teacherForm");
+        if (!teacher || !form) return;
+        form.querySelector("[name='id']").value = teacher.id;
+        form.querySelector("[name='nombre']").value = teacher.nombre || "";
+        form.querySelector("[name='documento']").value = teacher.documento || "";
+        form.querySelector("[name='area']").value = teacher.area || "";
+        form.querySelector("[name='telefono']").value = teacher.telefono || "";
+        form.querySelector("[name='correo']").value = teacher.correo || "";
+        form.querySelector("[name='observaciones']").value = teacher.observaciones || "";
+      }
+
+      applyTheme();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
